@@ -13,10 +13,14 @@ Live site (once GitHub Pages is on): https://markag2003.github.io/custom_classic
 |---|---|
 | `index.html`, `render.js`, `app.js`, `config.js` | The website (static, no build needed to edit content) |
 | `config.js` | All text, builds, build sheets, photos, 3D car colours and the enquiry form |
-| `assets/split63.gltf.json` | The 1963 split-window, modelled in Blender (compressed glTF) |
+| `assets/*.gltf.json` | All five builds, modelled in Blender (compressed glTF) |
 | `photos/` | Build photos (WebP) |
 | `src/` | Source of the 3D scene (`app.js`) and the code-built models of the other builds (`cars.js`) |
-| `blender/` | Blender source for the split-window: `split63.blend`, `build.py` (rebuilds the car), `render.py` |
+| `blender/` | Blender files for all five cars plus the scripts that build them (see `blender/README.md`) |
+
+## 360° view
+Every build has a "360° view" button: drag to spin, scroll or pinch to zoom,
+arrow keys or the on-screen buttons, Esc to close.
 
 ## Edit content
 Open `config.js`. Each build has its text, specs, photos, optional `details`
@@ -33,10 +37,10 @@ nothing and says so.
     npx esbuild src/app.js --bundle --format=esm --minify --target=es2020 \
       --outfile=app.js --alias:three/addons=./node_modules/three/examples/jsm
 
-## Rebuild the Blender model
-    blender -b -P blender/build.py      # writes split63.blend and split63.glb
-Then compress `split63.glb` with gltf-transform (`meshopt`) and replace
-`assets/split63.gltf.json`, or point `car.gltf` at a `.glb` file directly.
+## Rebuild a Blender model
+See `blender/README.md`: `car.py` + a `cfg_<name>.json` rebuilds any roadster or
+the 1958, `build.py` rebuilds the split-window. Compress the `.glb` with
+gltf-transform (`meshopt`) and replace `assets/<name>.gltf.json`.
 
 ## Credits
 3D cars are original models made for this site. Fonts: Archivo and

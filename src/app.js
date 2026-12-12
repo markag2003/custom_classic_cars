@@ -232,6 +232,10 @@ totalEmissiveRadiance += uGlowCol * uGlow * (exp(-gd * 40.0) * 1.6 + exp(-gd * 5
   };
   m.customProgramCacheKey = () => 'gltfpaint';
 }
+// per-material reflection strength: needs the material's own envMap (scene.environment ignores
+// envMapIntensity); scaled by the studio lights each frame so the intro still fades in
+const boosted = [];
+function boost(m, v) { m.envMap = scene.environment; boosted.push([m, v]); }
 function loadGltf(i, done) {
   const url = B[i].car.gltf;
   if (!url) { done && done(); return; }
@@ -243,9 +247,10 @@ function loadGltf(i, done) {
       o.frustumCulled = false;
       (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
         m.clippingPlanes = [c.plane];
-        if (m.name === 'Paint') { glowPaint(m, U); m.envMapIntensity = 1.15; }
-        if (m.name === 'Chrome') m.envMapIntensity = 1.5;
-        if (m.name === 'Glass') { m.depthWrite = false; m.envMapIntensity = 2.2; }
+        if (m.name === 'Paint') { glowPaint(m, U); boost(m, 1.2); }
+        if (m.name === 'Chrome') boost(m, 1.5);
+        if (m.name === 'Paint2') { boost(m, 2.4); m.metalness = Math.min(m.metalness, 0.25); }
+        if (m.name === 'Glass') { m.depthWrite = false; boost(m, 2.2); }
       });
     });
     c.car.clear(); c.car.add(root);
@@ -364,6 +369,52 @@ CCC.nav = href => {
   else { scrollTo(0, typeof target === 'number' ? target : target.getBoundingClientRect().top + scrollY - 90); done(); }
 };
 
+/* ---------- 360° view: free orbit around one car ---------- */
+let V3 = null;
+const v3el = document.querySelector('.v360');
+function open360(i) {
+  if (!cars[i]) { try { makeCar(i); loadGltf(i); } catch (e) { console.error(e); return; } }
+  const a0 = POSE.wide[Math.min(i + 1, POSE.wide.length - 1)][0];
+  V3 = { i, az: a0, el: 0.2, d: 9.4, saz: a0, sel: 0.2, sd: 9.4, auto: true };
+  lenis?.stop();
+}
+function close360() { V3 = null; lenis?.start(); }
+addEventListener('ccc:360', e => (e.detail == null ? close360() : open360(e.detail)));
+addEventListener('ccc:360ctl', e => {
+  if (!V3) return;
+  const a = e.detail;
+  if (a === 'auto') { V3.auto = !V3.auto; return; }
+  V3.auto = false;
+  if (a === 'left') V3.az += 0.4; if (a === 'right') V3.az -= 0.4;
+  if (a === 'up') V3.el = clamp(V3.el + 0.12, 0.02, 1.15); if (a === 'down') V3.el = clamp(V3.el - 0.12, 0.02, 1.15);
+  if (a === 'in') V3.d = clamp(V3.d * 0.85, 5, 14); if (a === 'out') V3.d = clamp(V3.d / 0.85, 5, 14);
+});
+if (v3el) {
+  const ptrs = new Map();
+  v3el.addEventListener('pointerdown', e => {
+    if (!V3 || e.target.closest('button')) return;
+    v3el.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); V3.auto = false;
+    dispatchEvent(new CustomEvent('ccc:360auto', { detail: false }));
+  });
+  v3el.addEventListener('pointermove', e => {
+    if (!V3 || !ptrs.has(e.pointerId)) return;
+    const p = ptrs.get(e.pointerId);
+    if (ptrs.size === 1) {
+      V3.az -= (e.clientX - p.x) * 0.008;
+      V3.el = clamp(V3.el + (e.clientY - p.y) * 0.005, 0.02, 1.15);
+      p.x = e.clientX; p.y = e.clientY;
+    } else if (ptrs.size === 2) {
+      const [a, b] = [...ptrs.values()], d0 = Math.hypot(a.x - b.x, a.y - b.y);
+      p.x = e.clientX; p.y = e.clientY;
+      const [a2, b2] = [...ptrs.values()], d1 = Math.hypot(a2.x - b2.x, a2.y - b2.y);
+      if (d0 > 0 && d1 > 0) V3.d = clamp(V3.d * d0 / d1, 5, 14);
+    }
+  });
+  const up = e => ptrs.delete(e.pointerId);
+  v3el.addEventListener('pointerup', up); v3el.addEventListener('pointercancel', up);
+  v3el.addEventListener('wheel', e => { if (!V3) return; e.preventDefault(); V3.d = clamp(V3.d * Math.exp(e.deltaY * 0.0012), 5, 14); }, { passive: false });
+}
+
 /* ---------- pointer ---------- */
 let px = 0, py = 0, lastPtr = -1e9;
 addEventListener('pointermove', e => { px = e.clientX / innerWidth * 2 - 1; py = e.clientY / innerHeight * 2 - 1; lastPtr = now; }, { passive: true });
@@ -398,9 +449,10 @@ function frame(t) {
   const light = on / cells.length;
   scene.environmentIntensity = light;
   bgU.uLight.value = light; pU.uLight.value = light;
+  for (const [m, v] of boosted) m.envMapIntensity = v * light;
   bgU.uTime.value = pU.uTime.value = T;
   word.material.uniforms.uRev.value = sstep(1.1, 2.3, ti);
-  word.material.uniforms.uOp.value = light * (1 - sstep(0.12, 0.45, ys / (K[1] || 1)));
+  word.material.uniforms.uOp.value = V3 ? 0 : light * (1 - sstep(0.12, 0.45, ys / (K[1] || 1)));
   if (ti > 1.7) hero.classList.add('in');
   if (ti > 2.6) document.body.classList.add('on');
   document.body.classList.toggle('past', ys > vh * 0.6 && ys < K[NB] + vh * 0.4);
@@ -421,15 +473,22 @@ function frame(t) {
   mx += (tx - mx) * (CALM ? 1 : 1 - Math.exp(-dt * 3)); my += (ty - my) * (CALM ? 1 : 1 - Math.exp(-dt * 3));
   const intro = 1 - Math.pow(1 - clamp(ti / 3.6), 3);
   const drift = CALM ? 0 : Math.sin(T * 0.21) * 0.05;
-  const az = cam.az + mx * 0.1 + drift - 0.5 * (1 - intro);
-  const d = cam.d * camera.userData.k * (1 + 0.45 * (1 - intro));
-  const el = Math.min(clamp(cam.el - my * 0.04 + 0.08 * (1 - intro), 0.02, 1.2), Math.asin(clamp((CEIL - 0.8 - cam.ty) / d, -1, 1)));
+  let az = cam.az + mx * 0.1 + drift - 0.5 * (1 - intro);
+  let d = cam.d * camera.userData.k * (1 + 0.45 * (1 - intro));
+  let el = Math.min(clamp(cam.el - my * 0.04 + 0.08 * (1 - intro), 0.02, 1.2), Math.asin(clamp((CEIL - 0.8 - cam.ty) / d, -1, 1)));
+  let ty0 = cam.ty, sx0 = cam.sx, sy0 = cam.sy;
+  if (V3) {
+    if (V3.auto && !CALM) V3.az -= dt * 0.28;
+    const k3 = CALM ? 1 : 1 - Math.exp(-dt * 8);
+    V3.saz += (V3.az - V3.saz) * k3; V3.sel += (V3.el - V3.sel) * k3; V3.sd += (V3.d - V3.sd) * k3;
+    az = V3.saz; el = V3.sel; d = V3.sd * camera.userData.k; ty0 = 0.55; sx0 = 0; sy0 = tall ? 0.04 : 0;
+  }
   dir.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
-  tgt.set(0, cam.ty, 0.1);
+  tgt.set(0, ty0, 0.1);
   camera.position.copy(tgt).addScaledVector(dir, d);
   camera.lookAt(tgt);
   const W = innerWidth, H = innerHeight;
-  camera.setViewOffset(W, H, -cam.sx * W, cam.sy * H, W, H);
+  camera.setViewOffset(W, H, -sx0 * W, sy0 * H, W, H);
   camera.updateMatrixWorld();
 
   right.setFromMatrixColumn(camera.matrixWorld, 0);
@@ -459,7 +518,11 @@ function frame(t) {
     }
   });
   if (vis.size === 2 && !(cars[ca] && cars[cb])) { const c = cars[ca] || cars[0]; if (c) { c.car.visible = true; if (c.mir) c.mir.visible = true; c.plane.constant = 99; c.plane.normal.set(0, 0, 1); } }
-  const shownI = cb < 0 ? 0 : w > .5 ? cb : ca;
+  if (V3) cars.forEach((c, i) => {
+    if (!c) return; const v = i === V3.i; c.car.visible = v; if (c.mir) c.mir.visible = v;
+    if (v) { c.plane.normal.set(0, 0, 1); c.plane.constant = 99; c.U.uGlow.value = 0; }
+  });
+  const shownI = V3 ? V3.i : cb < 0 ? 0 : w > .5 ? cb : ca;
   if (real) {
     if (cars[0]) { cars[0].car.visible = false; if (cars[0].mir) cars[0].mir.visible = false; }
     const dpr2 = Math.min(devicePixelRatio, 1.5), W2 = Math.round(innerWidth * dpr2), H2 = Math.round(innerHeight * dpr2);

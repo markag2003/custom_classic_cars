@@ -125,6 +125,21 @@ section{position:relative}
 .shgrid ul{list-style:none;margin-top:12px;display:grid;gap:8px}
 .shgrid li{font-size:15px;line-height:1.4;color:#DDD9D0;padding-left:14px;position:relative}
 .shgrid li::before{content:"";position:absolute;left:0;top:.62em;width:5px;height:1px;background:var(--ink)}
+.v360{position:fixed;inset:0;z-index:35;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.v360:active{cursor:grabbing}
+.v360[hidden]{display:none}
+.v3top{position:absolute;top:calc(18px + env(safe-area-inset-top));left:var(--pad);right:var(--pad);display:flex;justify-content:space-between;align-items:flex-start;gap:16px;cursor:auto}
+.v3top h3{margin-top:10px;font-size:clamp(22px,2.6vw,36px);line-height:1;font-weight:800;font-stretch:125%;text-transform:uppercase;max-width:22ch}
+.v3hint{position:absolute;left:0;right:0;bottom:calc(92px + env(safe-area-inset-bottom));text-align:center;font:500 11px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--mute);pointer-events:none}
+.v3ctl{position:absolute;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;padding:6px;border:1px solid var(--line);border-radius:999px;background:rgba(10,10,12,.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:auto}
+.v3ctl button{min-width:44px;height:44px;border-radius:999px;font-size:18px;color:var(--ink);transition:background .2s}
+.v3ctl button:hover{background:rgba(236,232,223,.1)}
+.v3ctl .wide{padding:0 14px;font-size:12px;font-family:var(--mono);letter-spacing:.06em}
+.v3ctl .wide[aria-pressed=true]{background:var(--ink);color:#0a0a0a}
+body.in360 main,body.in360 .nav,body.in360.on .hud,body.in360.on .rail,body.in360 .hud,body.in360 .rail{opacity:0!important;pointer-events:none;transition:opacity .35s}
+html.lock,html.lock body{overflow:hidden}
+.nogl [data-view360]{display:none}
+@media (max-width:760px){.v3ctl{gap:2px;padding:4px}.v3ctl button{min-width:40px}.v3hint{bottom:calc(84px + env(safe-area-inset-bottom))}}
 .lb{margin:auto;border:0;padding:0;background:transparent;max-width:min(1400px,94vw);width:100%;color:var(--ink)}
 .lb::backdrop{background:rgba(4,4,5,.9);backdrop-filter:blur(6px)}
 .lbin{display:flex;flex-direction:column;gap:12px}

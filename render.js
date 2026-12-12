@@ -23,7 +23,7 @@
       <h2 id="${esc(b.id)}-h" data-split>${esc(b.title)}</h2>
       <p data-split>${esc(b.body)}</p>
       <ul class="stats fade">${b.specs.map(([l, v]) => `<li><b>${esc(v)}</b><span>${esc(l)}</span></li>`).join('')}</ul>
-      <div class="acts fade">${b.details ? `<button type="button" class="ghost" data-sheet="${i}">${esc(C.garage.sheetLabel)}<span class="sr"> for the ${esc(b.name)}</span></button>` : ''}${b.photos.length ? `<button type="button" class="ghost" data-photos="${i}">${esc(C.garage.photosLabel)} <span aria-hidden="true">(${b.photos.length})</span><span class="sr"> of the ${esc(b.name)}</span></button>` : ''}</div>
+      <div class="acts fade"><button type="button" class="cta sm" data-view360="${i}">360° view<span class="sr"> of the ${esc(b.name)}</span></button>${b.details ? `<button type="button" class="ghost" data-sheet="${i}">${esc(C.garage.sheetLabel)}<span class="sr"> for the ${esc(b.name)}</span></button>` : ''}${b.photos.length ? `<button type="button" class="ghost" data-photos="${i}">${esc(C.garage.photosLabel)} <span aria-hidden="true">(${b.photos.length})</span><span class="sr"> of the ${esc(b.name)}</span></button>` : ''}</div>
     </div>
   </section>`).join('');
 
@@ -68,7 +68,7 @@
             : `<a class="thumb" href="#${esc(b.id)}" aria-label="View the ${esc(b.name)} in 3D"><img src="${photo(b.preview, true)}" alt="" loading="lazy" decoding="async"><span class="tag">3D preview · photos coming</span></a>`}
           <h4>${esc(b.name)}</h4>
           <p>${esc(b.specs.map(s => s[1]).join(' · '))}</p>
-          <div class="acts"><a class="cta sm" href="#${esc(b.id)}">${esc(C.garage.viewLabel)}</a>${b.details ? `<button type="button" class="ghost" data-sheet="${i}">${esc(C.garage.sheetLabel)}<span class="sr"> for the ${esc(b.name)}</span></button>` : ''}${b.photos.length ? `<button type="button" class="ghost" data-photos="${i}">${esc(C.garage.photosLabel)}<span class="sr"> of the ${esc(b.name)}</span></button>` : ''}</div>
+          <div class="acts"><button type="button" class="cta sm" data-view360="${i}">360° view<span class="sr"> of the ${esc(b.name)}</span></button>${b.details ? `<button type="button" class="ghost" data-sheet="${i}">${esc(C.garage.sheetLabel)}<span class="sr"> for the ${esc(b.name)}</span></button>` : ''}${b.photos.length ? `<button type="button" class="ghost" data-photos="${i}">${esc(C.garage.photosLabel)}<span class="sr"> of the ${esc(b.name)}</span></button>` : ''}</div>
         </article></li>`).join('')}
       </ul>
     </div>
@@ -97,6 +97,19 @@
       </div>
     </div>
   </dialog>
+  <div class="v360" role="dialog" aria-modal="true" aria-labelledby="v3-t" hidden>
+    <div class="v3top"><div><p class="k">360° view</p><h3 id="v3-t"></h3></div><button type="button" class="ghost" data-v3="close">Close</button></div>
+    <p class="v3hint" aria-hidden="true">Drag to spin · scroll or pinch to zoom</p>
+    <div class="v3ctl" role="group" aria-label="View controls">
+      <button type="button" data-v3="left" aria-label="Rotate left">⟲</button>
+      <button type="button" data-v3="right" aria-label="Rotate right">⟳</button>
+      <button type="button" data-v3="up" aria-label="Look from higher">↑</button>
+      <button type="button" data-v3="down" aria-label="Look from lower">↓</button>
+      <button type="button" data-v3="out" aria-label="Zoom out">−</button>
+      <button type="button" data-v3="in" aria-label="Zoom in">+</button>
+      <button type="button" data-v3="auto" aria-pressed="true" class="wide">Auto-spin</button>
+    </div>
+  </div>
   <dialog class="sheet" aria-labelledby="sh-t">
     <div class="shhead"><div><p class="k">Build sheet</p><h3 id="sh-t"></h3></div><button type="button" class="ghost" data-sh="x">Close</button></div>
     <p class="shsum"></p>
@@ -134,6 +147,48 @@
   lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
   lb.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = B[cur].photos.length; idx = (idx + (e.key === 'ArrowRight' ? 1 : -1) + n) % n; show(); } });
   lb.addEventListener('close', () => opener && opener.focus());
+
+  /* 360° view overlay (the 3D scene listens for ccc:360 events) */
+  document.body.append($('.v360'));   // outside <main>, which is hidden while the view is open
+  const v3 = $('.v360'), v3auto = v3.querySelector('[data-v3="auto"]');
+  let v3opener = null;
+  const setAuto = on => v3auto.setAttribute('aria-pressed', String(on));
+  function open360(i, from) {
+    v3opener = from || null;
+    $('#v3-t').textContent = B[i].name;
+    v3.hidden = false; document.body.classList.add('in360'); document.documentElement.classList.add('lock');
+    setAuto(!CALM);
+    dispatchEvent(new CustomEvent('ccc:360', { detail: i }));
+    if (CALM) dispatchEvent(new CustomEvent('ccc:360ctl', { detail: 'auto' }));
+    v3.querySelector('[data-v3="close"]').focus();
+  }
+  function close360() {
+    if (v3.hidden) return;
+    v3.hidden = true; document.body.classList.remove('in360'); document.documentElement.classList.remove('lock');
+    dispatchEvent(new CustomEvent('ccc:360', { detail: null }));
+    v3opener && v3opener.focus({ preventScroll: true });
+  }
+  addEventListener('ccc:360auto', e => setAuto(e.detail));
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-view360]');
+    if (t) { open360(+t.dataset.view360, t); return; }
+    const c = e.target.closest('[data-v3]');
+    if (!c) return;
+    const a = c.dataset.v3;
+    if (a === 'close') return close360();
+    if (a === 'auto') setAuto(v3auto.getAttribute('aria-pressed') !== 'true'); else setAuto(false);
+    dispatchEvent(new CustomEvent('ccc:360ctl', { detail: a }));
+  });
+  document.addEventListener('keydown', e => {
+    if (v3.hidden) return;
+    const map = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', '+': 'in', '=': 'in', '-': 'out' };
+    if (e.key === 'Escape') { e.preventDefault(); close360(); return; }
+    if (map[e.key] && !(e.target.closest && e.target.closest('input,textarea,select'))) { e.preventDefault(); setAuto(false); dispatchEvent(new CustomEvent('ccc:360ctl', { detail: map[e.key] })); }
+    if (e.key === 'Tab') {   // keep focus inside the overlay
+      const f = [...v3.querySelectorAll('button')]; const i = f.indexOf(document.activeElement);
+      e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+    }
+  });
 
   /* build sheet */
   const sh = $('.sheet');

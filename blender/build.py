@@ -93,12 +93,18 @@ def apply_all(o):
         bpy.ops.object.modifier_apply(modifier=m.name)
 
 def shade_smooth(o, angle=40):
+    # smooth shading with sharp edges marked above `angle` (no asset needed)
+    import bmesh as _bm
     for p in o.data.polygons: p.use_smooth = True
-    try:
-        bpy.context.view_layer.objects.active = o; o.select_set(True)
-        bpy.ops.object.shade_auto_smooth(angle=math.radians(angle))
-    except Exception:
-        pass
+    b = _bm.new(); b.from_mesh(o.data)
+    lim = math.radians(angle)
+    for e in b.edges:
+        if len(e.link_faces) == 2:
+            try:
+                if e.calc_face_angle() > lim: e.smooth = False
+            except ValueError: pass
+        elif len(e.link_faces) != 2: pass
+    b.to_mesh(o.data); b.free()
 
 def boolean(o, cutter, op='DIFFERENCE'):
     m = o.modifiers.new('b', 'BOOLEAN'); m.object = cutter; m.operation = op; m.solver = 'EXACT'
@@ -221,8 +227,8 @@ subsurf(body, 1); apply_all(body)
 
 # wheel arches: crisp cuts
 for z in (WF, WR):
-    c = cyl('archcut', (0, WRAD, z), 0.405, 3.0, 'x', verts=56)
-    boolean(body, c)
+    for sx in (-1, 1):
+        boolean(body, cyl('archcut', (sx * 1.0, WRAD, z), 0.405, 1.0, 'x', verts=56))
 
 # panel gaps (2 cm deep, 4 mm wide)
 def gap_slab(c, s, rot=(0, 0, 0)):
@@ -266,7 +272,7 @@ join(parts, 'VentInserts')
 wells = []
 for z in (WF, WR):
     for sx in (-1, 1):
-        w = cyl('well', (sx * 0.6, 0.405, z), 0.40, 0.5, 'x', m=BLACK, verts=48)
+        w = cyl('well', (sx * 0.66, 0.35, z), 0.39, 0.4, 'x', m=BLACK, verts=48)
         bmw = bmesh.new(); bmw.from_mesh(w.data)
         bmesh.ops.delete(bmw, geom=[f for f in bmw.faces if len(f.verts) > 4], context='FACES_ONLY')
         bmw.to_mesh(w.data); bmw.free()
@@ -503,7 +509,7 @@ join(ch, 'Trim')
 
 for o in bpy.context.scene.objects:
     if o.type == 'MESH' and o.name not in ('Body', 'Greenhouse', 'Glass'):
-        for p in o.data.polygons: p.use_smooth = True
+        shade_smooth(o, 50)
 
 bpy.ops.wm.save_as_mainfile(filepath='/home/claude/bl/work/split63.blend')
 print('BUILD OK', {o.name: len(o.data.polygons) for o in bpy.context.scene.objects if o.type == 'MESH'})

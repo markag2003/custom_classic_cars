@@ -59,7 +59,7 @@ window.SITE = {
           ['Comfort & electrics', ['Vintage Air heat and A/C', 'Power steering', 'Power hood', 'Power windows', 'Electric power brakes', 'E-Stopp emergency brake', 'Remote battery cut-off', 'Retro-look Bluetooth stereo for wireless iPhone or Android connection']],
         ],
       },
-      car: { model: 'roadster63', paint: '#4a4e55', metal: .35, rough: .3, interior: '#6e0d12', wheel: 'multi', tyreStripe: '#b3121b', caliper: '#c0141c', sidepipes: true, rearFlare: true, glow: '#ff6a5a' },
+      car: { gltf: 'assets/roadster63.gltf.json', model: 'roadster63', paint: '#4a4e55', metal: .35, rough: .3, interior: '#6e0d12', wheel: 'multi', tyreStripe: '#b3121b', caliper: '#c0141c', sidepipes: true, rearFlare: true, glow: '#ff6a5a' },
     },
     {
       id: 'blue65', year: '1965', name: '1965 Corvette Roadster · Blue',
@@ -67,7 +67,7 @@ window.SITE = {
       body: 'A 1965 roadster in satin light blue, with spoke wheels and knock-off style centers, red calipers, pinstripe tires and side exhaust.',
       specs: [['Body', 'Roadster'], ['Paint', 'Satin blue'], ['Wheels', 'Wire spoke']],
       photos: ['blue65-1'],
-      car: { model: 'roadster65', paint: '#8aa0bb', metal: .3, rough: .42, clear: .3, ccr: .35, interior: '#d9d2c2', wheel: 'wire', tyreStripe: '#ececec', caliper: '#c0141c', sidepipes: true, glow: '#bcd6ff' },
+      car: { gltf: 'assets/blue65.gltf.json', model: 'roadster65', paint: '#a8bdd8', metal: .3, rough: .42, clear: .3, ccr: .35, interior: '#d9d2c2', wheel: 'wire', tyreStripe: '#ececec', caliper: '#c0141c', sidepipes: true, glow: '#bcd6ff' },
     },
     {
       id: 'white65', year: '1965', name: '1965 Corvette Roadster · White & Teal',
@@ -75,7 +75,7 @@ window.SITE = {
       body: 'A 1965 roadster in white with a teal stinger hood stripe, teal interior and teal-stripe tires to match. Spoke wheels and side exhaust.',
       specs: [['Body', 'Roadster'], ['Paint', 'White / teal'], ['Interior', 'Teal']],
       photos: ['white65-1'],
-      car: { model: 'roadster65', paint: '#e3e6e5', metal: .1, rough: .3, sec: '#2fb5a3', stinger: true, interior: '#33b8a6', wheel: 'wire', tyreStripe: '#3cc8b4', caliper: '#2fb5a3', sidepipes: true, glow: '#5cf2dc' },
+      car: { gltf: 'assets/white65.gltf.json', model: 'roadster65', paint: '#e3e6e5', metal: .1, rough: .3, sec: '#2fb5a3', stinger: true, interior: '#33b8a6', wheel: 'wire', tyreStripe: '#3cc8b4', caliper: '#2fb5a3', sidepipes: true, glow: '#5cf2dc' },
     },
     {
       id: 'conv58', year: '1958', name: '1958 Corvette Convertible',
@@ -83,7 +83,7 @@ window.SITE = {
       body: 'A 1958 convertible in blue with silver side coves and a cream interior. Quad headlamps, chrome wheels and wide whitewall tires.',
       specs: [['Body', 'Convertible'], ['Paint', 'Blue / silver'], ['Interior', 'Cream']],
       photos: ['conv58-1'],
-      car: { model: 'conv58', paint: '#5a84c0', metal: .55, rough: .24, sec: '#b9bdc3', interior: '#ebe3cf', wheel: 'dish', tyreStripe: '#f2f0ea', whitewall: true, glow: '#9cc4ff' },
+      car: { gltf: 'assets/conv58.gltf.json', model: 'conv58', paint: '#6e9bd8', metal: .55, rough: .24, sec: '#b9bdc3', interior: '#ebe3cf', wheel: 'dish', tyreStripe: '#f2f0ea', whitewall: true, glow: '#9cc4ff' },
     },
   ],
 

@@ -1,9 +1,11 @@
 import bpy, math, sys
 from mathutils import Vector
-bpy.ops.wm.open_mainfile(filepath='/home/claude/bl/work/split63.blend')
+ARGS = sys.argv[sys.argv.index('--') + 1:]
+BLEND = ARGS.pop(0)
+bpy.ops.wm.open_mainfile(filepath=f'/home/claude/bl/work/{BLEND}.blend')
 sc = bpy.context.scene
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'
-sc.cycles.samples = int(sys.argv[sys.argv.index('--') + 1]) if '--' in sys.argv else 24
+sc.cycles.samples = int(ARGS.pop(0))
 sc.cycles.use_denoising = True
 try: sc.cycles.denoiser = 'OPENIMAGEDENOISE'
 except Exception: pass
@@ -42,11 +44,11 @@ views = {
   'front': ((0, 7.5, 2.8), (0, 0.5, 0.5)),
   'wheel': ((-2.2, 1.9, 0.5), (-0.74, 1.40, 0.33)),
 }
-which = [a for a in sys.argv[sys.argv.index('--') + 2:]] if '--' in sys.argv and len(sys.argv) > sys.argv.index('--') + 2 else list(views)
+which = ARGS or list(views)
 for n in which:
     loc, tgt = views[n]
     cam.location = loc
     d = Vector(tgt) - Vector(loc); cam.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
-    sc.render.filepath = f'/home/claude/bl/work/r_{n}.png'
+    sc.render.filepath = f'/home/claude/bl/work/r_{BLEND}_{n}.png'
     bpy.ops.render.render(write_still=True)
     print('rendered', n)
