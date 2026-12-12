@@ -6,9 +6,34 @@
    Build descriptions only state what is visible in the photos. Add engine,
    drivetrain, auction lot numbers or results here once confirmed.
    ========================================================================== */
+// Exploded view of the split-window: each part group moves by its offset (metres: x out,
+// y up, z back; mx mirrors x per side). Labels follow the build book; no costs or invoices.
+const SPLIT63_EXPLODE = [
+  { m: '^(Body|Greenhouse|Glass|WindowTrim|APillar|VentDiv|bvent|Trim|Plate|VentInserts|Underbody)', off: [0, 1.65, 0], label: 'Body', note: 'Fibreglass shell, metallic charcoal gray, polished trim' },
+  { m: '^X_Hood', off: [0, 2.3, -0.3], label: 'Hood', note: 'With the two hood inserts' },
+  { m: '^Interior', off: [0, 0.78, 0.15], label: 'Interior', note: 'Custom upholstery, Dakota Digital gauges' },
+  { m: '^X_Engine', off: [0, 0.62, -0.15], label: 'LS3 6.2 L V8', note: '500 hp, fabricated intake, polished coil covers' },
+  { m: '^X_Headers', off: [0.55, 0.15, 0], mx: true },
+  { m: '^X_Trans', off: [0, 0.36, 0.22], label: '6L80E', note: 'GM six-speed automatic' },
+  { m: '^X_Driveshaft', off: [0, 0.05, 0.45] },
+  { m: '^X_Rad_Cond', off: [0, 0.25, -1.08] },
+  { m: '^X_Rad_Core', off: [0, 0.25, -0.82], label: 'Cooling', note: 'Mattson polished radiator, SPAL 16 in fan, condenser' },
+  { m: '^X_Rad_Shroud', off: [0, 0.25, -0.62] },
+  { m: '^X_Rad_Fan', off: [0, 0.25, -0.44] },
+  { m: '^X_Frame', off: [0, -0.04, 0], label: 'Street Shop C2399 chassis', note: 'C7-based frame, sparkle silver' },
+  { m: '^X_Susp', off: [0.42, 0, 0], mx: true, label: 'C7 suspension', note: 'QA1 coilovers, sway bars' },
+  { m: '^X_Diff', off: [0, -0.1, 0.36], label: '8.8 differential', note: '3.17:1, billet cover, 33-spline axles' },
+  { m: '^Wheel', off: [0.95, 0, 0], mx: true, label: 'Wheels, tyres, brakes', note: 'Schott 19 in / 20 in, Diamond Back redlines, GM Z51 brakes' },
+  { m: '^X_Tank', off: [0, -0.05, 0.72], label: 'Fuel', note: 'Tank with in-tank pump, regulated feed' },
+  { m: '^X_Steer', off: [0, 0.3, -0.36], label: 'Steering', note: 'Flaming River rack, chrome tilt column' },
+  { m: '^X_Battery', off: [0.5, 1.05, 0], label: 'Battery', note: 'Optima RedTop' },
+  { m: '^X_Booster', off: [-0.5, 1.05, 0], label: 'Brake booster', note: 'Electric booster, electric parking brake' },
+  { m: '^X_Exh', off: [0.72, -0.05, 0], mx: true, label: 'Side exhaust', note: 'HighFlo sidepipes, ceramic headers, polished covers' },
+];
+
 window.SITE = {
   // bump when the site or models change so browsers fetch fresh copies
-  version: '11',
+  version: '12',
   brand: {
     name: 'Custom Classic Cars',
     navMark: 'CUSTOM CLASSIC',
@@ -42,7 +67,7 @@ window.SITE = {
       body: 'The one-year-only 1963 split rear window, finished in metallic gray over a caramel tan interior. Polished five-spoke wheels, red-line tires, red brake calipers and side exhaust.',
       specs: [['Body', 'Coupe'], ['Paint', 'Metallic gray'], ['Interior', 'Caramel tan']],
       photos: ['split63-1', 'split63-2', 'split63-3'],
-      car: { model: 'split63', gltf: 'assets/split63.gltf.json', paint: '#6a6e74', metal: .35, rough: .3, interior: '#b26e34', wheel: 'five', tailInner: true, tyreStripe: '#b3121b', caliper: '#c0141c', sidepipes: true, glow: '#ffb070' },
+      car: { model: 'split63', gltf: 'assets/split63.gltf.json', explode: SPLIT63_EXPLODE, paint: '#6a6e74', metal: .35, rough: .3, interior: '#b26e34', wheel: 'five', tailInner: true, tyreStripe: '#b3121b', caliper: '#c0141c', sidepipes: true, glow: '#ffb070' },
     },
     {
       id: 'roadster63', year: '1963', name: '1963 Corvette Roadster',

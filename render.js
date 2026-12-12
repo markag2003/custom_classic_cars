@@ -100,6 +100,7 @@
     </div>
   </dialog>
   <div class="v360" role="dialog" aria-modal="true" aria-labelledby="v3-t" hidden>
+    <div class="xlabs" aria-hidden="true"></div>
     <div class="v3top"><div><p class="k">360° view</p><h3 id="v3-t"></h3></div><div class="v3r"><div class="scn in" role="radiogroup" aria-label="Setting">${scnBtns}</div><button type="button" class="ghost" data-v3="close">Close</button></div></div>
     <p class="v3hint" aria-hidden="true">Drag to spin · scroll or pinch to zoom</p>
     <div class="v3ctl" role="group" aria-label="View controls">
@@ -111,6 +112,7 @@
       <button type="button" data-v3="in" aria-label="Zoom in">+</button>
       <button type="button" data-v3="auto" aria-pressed="true" class="wide">Auto-spin</button>
       <button type="button" data-v3="top" aria-pressed="false" class="wide" hidden>Top up</button>
+      <button type="button" data-v3="explode" aria-pressed="false" class="wide" hidden>Exploded view</button>
     </div>
   </div>
   <dialog class="sheet" aria-labelledby="sh-t">
@@ -161,6 +163,7 @@
     $('#v3-t').textContent = B[i].name;
     const tb = v3.querySelector('[data-v3="top"]'); tb.hidden = !(B[i].car && B[i].car.top);
     const up = !!topState[i]; tb.setAttribute('aria-pressed', String(up)); tb.textContent = up ? 'Top down' : 'Top up'; v3cur = i;
+    const xb = v3.querySelector('[data-v3="explode"]'); xb.hidden = !(B[i].car && B[i].car.explode); xb.setAttribute('aria-pressed', 'false'); xb.textContent = 'Exploded view';
     v3.hidden = false; document.body.classList.add('in360'); document.documentElement.classList.add('lock');
     setAuto(!CALM);
     dispatchEvent(new CustomEvent('ccc:360', { detail: i }));
@@ -181,6 +184,11 @@
     if (!c) return;
     const a = c.dataset.v3;
     if (a === 'close') return close360();
+    if (a === 'explode') {
+      const on = c.getAttribute('aria-pressed') !== 'true';
+      c.setAttribute('aria-pressed', String(on)); c.textContent = on ? 'Put together' : 'Exploded view';
+      dispatchEvent(new CustomEvent('ccc:360ctl', { detail: on ? 'xon' : 'xoff' })); return;
+    }
     if (a === 'top') {
       const up = !topState[v3cur]; topState[v3cur] = up;
       c.setAttribute('aria-pressed', String(up)); c.textContent = up ? 'Top down' : 'Top up';

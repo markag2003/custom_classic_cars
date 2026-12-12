@@ -28,7 +28,10 @@ scenes are built in code in `src/scenes.js`; the workshop signs are original.
 ## 360° view
 Every build has a "360° view" button: drag to spin, scroll or pinch to zoom,
 arrow keys or the on-screen buttons, Esc to close. The 1960 has a **Top up /
-Top down** button for its soft top.
+Top down** button for its soft top. The split-window has an **Exploded view**: body,
+hood, interior, LS3, 6L80E, radiator stack, chassis, suspension, wheels, exhaust and fuel
+tank move apart with labels from the build book. Parts and labels are listed in
+`config.js` (`SPLIT63_EXPLODE`); the parts are modelled in `blender/mech.py`.
 
 ## Updating
 Bump `version` in `config.js` (and the `?v=` on the script tags in

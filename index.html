@@ -6,7 +6,7 @@
 <title>Custom Classic Cars</title>
 <meta name="description" content="Custom Classic Cars builds classic Corvettes: 1958, 1963 split-window and 1965 builds, sold at Barrett-Jackson events.">
 <meta name="theme-color" content="#060607">
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=11">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=12">
 <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:'Archivo';font-style:normal;font-display:swap;font-weight:100 900;font-stretch:62% 125%;src:url(assets/archivo.woff2) format('woff2-variations'),url(assets/archivo.woff2) format('woff2')}
@@ -180,6 +180,17 @@ footer a{text-decoration:underline;text-underline-offset:3px}
 .scn button:hover{color:var(--ink)}
 .scn button[aria-checked=true]{background:var(--ink);color:#0a0a0a}
 .scn.in{position:static;opacity:1;border-color:var(--line)}
+.xlabs{position:absolute;inset:0;pointer-events:none;z-index:1}
+.xlab{position:absolute;left:0;top:0;opacity:0;transition:opacity .4s;max-width:min(300px,30vw);will-change:transform}
+.xlab b{display:block;font-size:12px;font-weight:600;line-height:1.25;letter-spacing:.02em;color:var(--ink)}
+.xlab span{display:block;margin-top:2px;font:500 10px/1.35 var(--mono);color:var(--mute)}
+.xlab{padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(10,10,12,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.xlab.r{text-align:right}
+.xlines{position:absolute;inset:0;overflow:visible;opacity:0;transition:opacity .4s}
+.xlines line{stroke:rgba(236,232,223,.5);stroke-width:1}
+.xlines circle{fill:var(--ink)}
+.xnote{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;bottom:calc(118px + env(safe-area-inset-bottom));margin:0;font:500 10px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);opacity:0;transition:opacity .4s}
+@media (max-width:760px){.xlab span{display:none}.xlab{padding:4px 7px}.xlab b{font-size:10px}.xnote{bottom:calc(150px + env(safe-area-inset-bottom))}}
 .v3r{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 body.in360>.scn,.nogl .scn{display:none}
 @media (max-width:760px){.scn{right:50%;transform:translateX(50%);bottom:calc(14px + env(safe-area-inset-bottom))}.scn button{height:32px;padding:0 10px;font-size:10px}.scn.in{transform:none}.v3r .scn button{padding:0 8px}}
@@ -236,7 +247,7 @@ body.in360>.scn,.nogl .scn{display:none}
   .pk article:hover{transform:none}
 }
 </style>
-<script src="config.js?v=11"></script>
+<script src="config.js?v=12"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -256,7 +267,7 @@ body.in360>.scn,.nogl .scn{display:none}
 <main id="main" tabindex="-1"></main>
 
 <noscript><style>.load{display:none}.nav{transform:translate(-50%,0)}.fallback{display:block}#gl{display:none}</style></noscript>
-<script src="render.js?v=11"></script>
-<script type="module" src="app.js?v=11"></script>
+<script src="render.js?v=12"></script>
+<script type="module" src="app.js?v=12"></script>
 </body>
 </html>

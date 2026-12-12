@@ -5,7 +5,7 @@ import sys, json
 exec(open('/home/claude/bl/work/lib.py').read())
 
 CFG = json.load(open(sys.argv[sys.argv.index('--') + 1]))
-NAME = CFG['name']
+NAME = CFG.get('out', CFG['name'])
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
 PAINT = mat('Paint', srgb(CFG['paint']), metal=CFG.get('metal', 0.4), rough=CFG.get('rough', 0.36), coat=CFG.get('coat', 1.0), coat_r=CFG.get('coat_r', 0.02))
@@ -45,7 +45,13 @@ if not C1:
     top = spline([[Z0, .50], [-2.08, .62], [-1.8, .72], [-1.4, .79], [-0.9, .84], [-0.5, .88], [-0.3, .87], [0.6, .86], [1.4, .87], [1.9, .82], [2.15, .73], [Z1, .66]])
     sill = spline([[Z0, .44], [-2.1, .40], [-1.9, .30], [-1.7, .22], [-1.2, .2], [1.4, .2], [1.7, .25], [2.0, .40], [Z1, .52]])
     fb = spline([[Z0, 0], [-1.95, .035], [-1.45, .055], [-1.0, .03], [-0.5, .008], [0.2, 0], [0.7, .008], [1.1, .035], [1.55, .03], [2.0, .01], [Z1, 0]])
-    if not ROADSTER:   # the split-window keeps its original body; only its windows were reworked
+    if not ROADSTER and CFG.get('crease'):   # traced from the side photo: low sharp crease, rolled shoulder, pointed tail
+        belt = spline([[Z0, .52], [-2.1, .60], [-1.9, .70], [-1.5, .78], [-1.2, .815], [-0.6, .835], [0.0, .84], [0.6, .845], [1.1, .875], [1.5, .865], [1.8, .82], [2.0, .75], [2.15, .66], [Z1, .56]])
+        top = spline([[Z0, .52], [-2.1, .61], [-1.9, .70], [-1.5, .79], [-1.2, .84], [-0.9, .87], [-0.5, .90], [-0.3, .88], [0.6, .855], [1.4, .87], [1.8, .83], [2.0, .76], [2.15, .67], [Z1, .56]])
+        fb = spline([[Z0, 0], [-1.95, .03], [-1.5, .06], [-1.0, .035], [-0.5, .01], [0.2, 0], [0.7, .008], [1.15, .035], [1.55, .03], [2.0, .008], [Z1, 0]])
+        ycr = spline([[Z0, .50], [-2.1, .53], [-1.9, .59], [-1.6, .645], [-1.2, .66], [0.0, .655], [0.6, .66], [1.1, .68], [1.6, .67], [1.95, .62], [2.15, .56], [Z1, .52]])
+        sill = spline([[Z0, .44], [-2.1, .40], [-1.9, .31], [-1.7, .23], [-1.2, .21], [1.4, .21], [1.7, .26], [2.0, .40], [Z1, .50]])
+    elif not ROADSTER:   # the split-window keeps its original body; only its windows were reworked
         belt = spline([[Z0, .50], [-2.05, .62], [-1.75, .73], [-1.45, .80], [-1.1, .78], [-0.6, .745], [0.0, .74], [0.6, .76], [1.1, .82], [1.5, .80], [1.9, .75], [2.15, .70], [Z1, .66]])
         top = spline([[Z0, .50], [-2.08, .61], [-1.8, .70], [-1.4, .755], [-0.9, .80], [-0.5, .835], [-0.3, .80], [0.6, .76], [1.4, .79], [1.9, .77], [2.15, .71], [Z1, .66]])
         fb = spline([[Z0, 0], [-1.95, .04], [-1.45, .075], [-1.0, .045], [-0.5, .012], [0.2, 0], [0.7, .01], [1.1, .06], [1.55, .04], [2.0, .01], [Z1, 0]])
@@ -73,6 +79,8 @@ else:
     SH, BT, UW = 0.05, 0.045, 0.42          # shoulder inset, rocker tuck, widest point (fraction down the side)
     COCK = (-0.14, 0.72)
 
+CRZ = (not C1) and (not ROADSTER) and bool(CFG.get('crease'))
+BU = 7 if CRZ else 0
 A, Bn, Cn = 16, (16 if C1 else 8), 4
 WRAPW = 0.35 if C1 else (0.08 if ROADSTER else 0.0)   # windshield wrap (how far its sides sweep back)
 HWW = 0.70 if C1 else 0.69
@@ -80,11 +88,11 @@ def wrapz(x): return WRAPW * min(1.0, abs(x) / HWW) ** 3
 def dip_at(z, x):
     if z < (COCK[0] + COCK[1]) / 2: z = z - wrapz(x)
     return dip(z)
-CREASE = A - 1
+CREASE = A - 1 + BU
 
 def section(z):
     h = hw(z); yt = top(z); yb0 = belt(z); f = fb(z)
-    SHm = SH if C1 else 0.0
+    SHm = SH if C1 else (0.07 if CRZ else 0.0)
     ht = h - SHm
     pts = []
     for i in range(A):
@@ -96,10 +104,18 @@ def section(z):
         D = dip_at(z, x)
         if D > 0: y -= D * (1 - ss(CW - 0.06, CW, x))
         pts.append((x, y))
-    yte = pts[-1][1]; yb = min(sill(z), yte - 0.06)
+    yte = pts[-1][1]
+    if CRZ:   # shoulder rolls out and down to the sharp crease at full width
+        yc_ = min(ycr(z), yte - 0.02)
+        for j in range(1, BU + 1):
+            t = j / BU
+            pts.append((ht + (h - ht) * math.sin(t * math.pi / 2) ** 0.75, yte - (yte - yc_) * t ** 1.35))
+        yte = pts[-1][1]
+    yb = min(sill(z), yte - 0.06)
     for j in range(1, Bn + 1):
         u = j / Bn; y = yte - (yte - yb) * u
-        if C1: x = h - SHm * max(0.0, (UW - u) / UW) ** 2 - BT * max(0.0, (u - UW) / (1 - UW)) ** 2.5
+        if CRZ: x = h * (1 - 0.075 * u ** 1.5)
+        elif C1: x = h - SHm * max(0.0, (UW - u) / UW) ** 2 - BT * max(0.0, (u - UW) / (1 - UW)) ** 2.5
         else: x = h * (1 - TUCK * u * u)
         pts.append((x, y))
     xs = pts[-1][0]
@@ -133,7 +149,7 @@ def end_z(x, front):
 
 for z in (WF, WR):      # arch cutters only reach the outer fenders, never the hood or deck
     for sx in (-1, 1):
-        boolean(body, cyl('archcut', (sx * 1.0, WRAD, z), 0.41 if C1 else 0.405, 1.0, 'x', verts=56))
+        boolean(body, cyl('archcut', (sx * 1.0, WRAD, z), 0.41 if C1 else (0.37 if CRZ else 0.405), 1.0, 'x', verts=56))
 
 def slab(c, s, rot=(0, 0, 0)): return box('gap', c, s, rot)
 if not C1:
@@ -307,6 +323,13 @@ for p in body.data.polygons:
         p.material_index = 2
 shade_smooth(body, 35)
 
+if CFG.get('mech') and not C1:   # lift-off hood panel for the exploded view (the seams are already cut)
+    def is_hood(f):
+        c = f.calc_center_median(); return abs(c.x) < 0.53 and -2.04 < -c.y < -0.47 and c.z > 0.55 and f.normal.z > 0.1
+    def keep_faces(obj, pred):
+        bm_ = bmesh.new(); bm_.from_mesh(obj.data); bmesh.ops.delete(bm_, geom=[f for f in bm_.faces if not pred(f)], context='FACES'); bm_.to_mesh(obj.data); bm_.free()
+    HOOD = body.copy(); HOOD.data = body.data.copy(); bpy.context.scene.collection.objects.link(HOOD); HOOD.name = 'X_Hood'
+    keep_faces(HOOD, is_hood); keep_faces(body, lambda f: not is_hood(f))
 # second-colour skins: stinger stripe (65) or side coves (58), cut exactly to shape
 def skin_patch(cutter, keep, name):
     cp = body.copy(); cp.data = body.data.copy(); bpy.context.scene.collection.objects.link(cp)
@@ -324,7 +347,7 @@ if CFG.get('stinger'):
     cut = box('sc', (0, 1.0, -1.15), (0.27, 0.6, 1.6))
     skin_patch(cut, lambda f: f.normal.z > 0.55 and f.material_index == 0, 'Stripe')
 # ---------------------------------------------------------------- vent / grille inserts
-parts = [box('dummy', (0, 0.3, 0), (0.01, 0.01, 0.01), m=BLACK)]
+parts = [box('dummy', (0, 0.3, 0), (0.01, 0.01, 0.01), m=BLACK)]; HOODINS = []
 for sx in (-1, 1):
     if CFG.get('vents') == '63':
         for y in (0.49, 0.56):
@@ -332,8 +355,9 @@ for sx in (-1, 1):
             for k in range(3): parts.append(box('fvs2', (sx * (hw(-0.9) - 0.01), y, -1.02 + k * 0.12), (0.01, 0.03, 0.006), m=SATIN))
     if CFG.get('hood_grilles'):
         HGY = surf_y(-0.86, 0.285) - 0.004
-        for k in range(14): parts.append(box('hgs', (sx * 0.285, HGY - 0.018, -1.02 + k * 0.024), (0.21, 0.01, 0.008), m=SATIN))
-        for k in range(9): parts.append(box('hgs2', (sx * (0.18 + k * 0.026), HGY - 0.012, -0.86), (0.006, 0.01, 0.33), m=SATIN))
+        tgt = HOODINS if CFG.get('mech') else parts
+        for k in range(14): tgt.append(box('hgs', (sx * 0.285, HGY - 0.018, -1.02 + k * 0.024), (0.21, 0.01, 0.008), m=SATIN))
+        for k in range(9): tgt.append(box('hgs2', (sx * (0.18 + k * 0.026), HGY - 0.012, -0.86), (0.006, 0.01, 0.33), m=SATIN))
 join(parts, 'VentInserts')
 
 wells = []
@@ -343,8 +367,9 @@ for z in (WF, WR):
         bmw = bmesh.new(); bmw.from_mesh(w.data)
         bmesh.ops.delete(bmw, geom=[f for f in bmw.faces if len(f.verts) > 4], context='FACES_ONLY'); bmw.to_mesh(w.data); bmw.free()
         wells.append(w)
-wells.append(box('chassis', (0, 0.22, -0.1), (1.2, 0.1, 3.0), m=BLACK))
-wells.append(box('floor', (0, 0.265, (COCK[0] + COCK[1]) / 2), (1.35, 0.02, COCK[1] - COCK[0] + 0.1), m=CARPET))
+if not CFG.get('mech'): wells.append(box('chassis', (0, 0.22, -0.1), (1.2, 0.1, 3.0), m=BLACK))
+FLOOR = box('floor', (0, 0.265, (COCK[0] + COCK[1]) / 2), (1.35, 0.02, COCK[1] - COCK[0] + 0.1), m=CARPET)
+if not CFG.get('mech'): wells.append(FLOOR)
 join(wells, 'Underbody')
 
 # ---------------------------------------------------------------- greenhouse (coupe) or windscreen (roadsters)
@@ -500,6 +525,7 @@ else:
     # split-window coupe: painted shell with window openings cut to the outlines in the photos
     GH0, GH1 = -0.47, 2.06
     roof = spline([[GH0, .80], [-0.3, .93], [-0.12, 1.08], [0.05, 1.19], [0.25, 1.245], [0.45, 1.255], [0.7, 1.24], [0.95, 1.2], [1.2, 1.13], [1.45, 1.05], [1.7, .95], [1.9, .86], [GH1, .78]])
+    if CRZ: roof = spline([[GH0, .90], [-0.3, 1.02], [-0.12, 1.13], [0.05, 1.21], [0.25, 1.25], [0.45, 1.26], [0.7, 1.245], [0.95, 1.205], [1.2, 1.12], [1.45, 1.01], [1.7, .91], [1.9, .855], [GH1, .80]])
     wr = spline([[GH0, .72], [-0.15, .62], [0.2, .565], [0.6, .56], [1.0, .5], [1.5, .41], [1.85, .33], [GH1, .28]])
     wb = spline([[GH0, .80], [0.2, .785], [0.9, .78], [1.4, .70], [1.8, .60], [GH1, .48]])
     GN_T, GN_S = 14, 12
@@ -639,10 +665,11 @@ for a in (0, 120, 240):
     inter.append(s_)
 if ROADSTER:   # rear bulkhead behind the seats
     inter.append(box('bulk', (0, belt(COCK[1]) - 0.2, COCK[1] + 0.02), (1.3, 0.4, 0.05), m=LEATHER_D, bevel=0.02))
+if CFG.get('mech'): inter.append(FLOOR)
 join(inter, 'Interior')
 
 # ---------------------------------------------------------------- chrome, lights, plate
-ch = []
+ch = []; PIPES = {-1: [], 1: []}
 for sx in (-1, 1):
     mz = 0.26 if C1 else (0.02 if ROADSTER else COCK[0] + 0.2); x = sx * (hw(mz) - 0.07); y0 = belt(mz)
     ch.append(cyl('mstem', (x, y0 + 0.05, mz), 0.01, 0.1, 'y', m=CHROME, verts=12))
@@ -651,9 +678,10 @@ for sx in (-1, 1):
     hz = (COCK[1] - 0.15) if not C1 else 0.62
     ch.append(box('handle', (sx * (hw(hz) + 0.004), belt(hz) - 0.07, hz), (0.016, 0.022, 0.15), m=CHROME, bevel=0.006))
     if CFG.get('sidepipes'):
+        dst = PIPES[sx] if CFG.get('mech') else ch
         for k in range(6):
-            ch.append(cyl('pipe', (sx * (hw(0) + 0.03 + 0.006 * math.sin(k / 5 * math.pi)), 0.15 + k * 0.022, 0.0), 0.012, 1.6, 'z', m=CHROME, verts=12))
-        ch.append(box('pipeback', (sx * (hw(0) + 0.012), 0.2, 0.0), (0.03, 0.14, 1.6), m=BLACK))
+            dst.append(cyl('pipe', (sx * (hw(0) + 0.03 + 0.006 * math.sin(k / 5 * math.pi)), 0.15 + k * 0.022, 0.0), 0.012, 1.6, 'z', m=CHROME, verts=12))
+        dst.append(box('pipeback', (sx * (hw(0) + 0.012), 0.2, 0.0), (0.03, 0.14, 1.6), m=BLACK))
 
 def lamp(x, y, z, r, m_, face=1):
     ch.append(cyl('lamp', (x, y, z), r, 0.03, 'z', m=m_, verts=32))
@@ -686,6 +714,12 @@ bpy.ops.mesh.primitive_plane_add(size=1, location=B(0, PY, PZ + 0.006))
 pl = bpy.context.active_object; pl.scale = (0.305, 0.152, 1); pl.rotation_euler = (math.pi / 2, 0, 0)
 bpy.ops.object.transform_apply(rotation=True, scale=True); pl.data.materials.append(PLATE); pl.name = 'Plate'
 join(ch, 'Trim')
+if CFG.get('mech'):
+    for sx in (-1, 1):
+        if PIPES[sx]: join(PIPES[sx], 'X_Exh_' + ('L' if sx < 0 else 'R'))
+    if not C1:
+        if HOODINS: join([HOOD] + HOODINS, 'X_Hood')
+    exec(open('/home/claude/bl/work/mech.py').read())
 
 for o in bpy.context.scene.objects:
     if o.type == 'MESH' and o.name not in ('Body', 'Greenhouse', 'Glass', 'Stripe', 'Cove', 'VentGlass') and not o.name.startswith('SoftTop'):

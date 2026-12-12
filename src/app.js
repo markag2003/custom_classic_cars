@@ -241,6 +241,23 @@ totalEmissiveRadiance += uGlowCol * uGlow * (exp(-gd * 40.0) * 1.6 + exp(-gd * 5
 const boosted = [];
 function boost(m, v) { m.envMap = scene.environment; boosted.push([m, v]); }
 // convertible top: nodes named SoftTop* in the model, hidden unless the visitor puts the top up
+// exploded view: config lists node-name patterns and offsets; nodes keep their base positions
+function setupExplode(c, i) {
+  const ex = B[i].car.explode; c.xp = null; if (!ex || !c.car.children[0]) return;
+  const root = c.car.children[0], mroot = c.mir && c.mir.children[0], parts = [];
+  root.children.forEach((n, k) => {
+    const e = ex.find(e => new RegExp(e.m).test(n.name)); if (!e) return;
+    const ctr = new THREE.Box3().setFromObject(n).getCenter(new THREE.Vector3());
+    const sx = e.mx ? (ctr.x >= 0 ? 1 : -1) : 1;
+    parts.push({ n, m: mroot && mroot.children[k], base: n.position.clone(), off: new THREE.Vector3(e.off[0] * sx, e.off[1], e.off[2]), e, ctr });
+  });
+  c.xp = parts; c.xk = c.xk || 0;
+}
+function applyExplode(c, k) {
+  if (!c.xp) return;
+  const kk = k * k * (3 - 2 * k);
+  for (const p of c.xp) { p.n.position.copy(p.base).addScaledVector(p.off, kk); if (p.m) p.m.position.copy(p.n.position); }
+}
 function applyTop(c) { [c.car, c.mir].forEach(g => g && g.traverse(o => { if (/^SoftTop/.test(o.name)) o.visible = !!c.topUp; })); }
 function loadGltf(i, done) {
   const url = B[i].car.gltf && (B[i].car.gltf + (C.version ? (B[i].car.gltf.includes('?') ? '&' : '?') + 'v=' + C.version : ''));
@@ -262,7 +279,7 @@ function loadGltf(i, done) {
     });
     c.car.clear(); c.car.add(root);
     if (c.mir) { scene.remove(c.mir); c.mir = c.car.clone(); c.mir.scale.y = -1; scene.add(c.mir); }
-    applyTop(c);
+    applyTop(c); setupExplode(c, i); applyExplode(c, c.xk || 0);
     c.U = U;
     try { renderer.compile(scene, camera); } catch (e) {}
     done && done();
@@ -402,6 +419,8 @@ CCC.nav = href => {
 
 /* ---------- 360° view: free orbit around one car ---------- */
 let V3 = null;
+const xlabs = document.querySelector('.v360 .xlabs'); let xlabFor = -1;
+const xv = new THREE.Vector3();
 const v3el = document.querySelector('.v360');
 function open360(i) {
   if (!cars[i]) { try { makeCar(i); loadGltf(i); } catch (e) { console.error(e); return; } }
@@ -409,12 +428,17 @@ function open360(i) {
   V3 = { i, az: a0, el: 0.2, d: 9.4, saz: a0, sel: 0.2, sd: 9.4, auto: true };
   lenis?.stop();
 }
-function close360() { V3 = null; lenis?.start(); }
+function close360() {
+  if (V3 && cars[V3.i]) { cars[V3.i].xk = 0; applyExplode(cars[V3.i], 0); }
+  if (xlabs) xlabs.querySelectorAll('.xlab,.xnote').forEach(l => l.style.opacity = 0);
+  V3 = null; lenis?.start();
+}
 addEventListener('ccc:360', e => (e.detail == null ? close360() : open360(e.detail)));
 addEventListener('ccc:360ctl', e => {
   if (!V3) return;
   const a = e.detail;
   if (a === 'auto') { V3.auto = !V3.auto; return; }
+  if (a === 'xon' || a === 'xoff') { V3.xt = a === 'xon' ? 1 : 0; if (V3.xt) { V3.d = Math.max(V3.d, 12.5); V3.el = Math.max(V3.el, 0.34); } return; }
   if (a === 'topon' || a === 'topoff') { const c = cars[V3.i]; if (c) { c.topUp = a === 'topon'; applyTop(c); } return; }
   V3.auto = false;
   if (a === 'left') V3.az += 0.4; if (a === 'right') V3.az -= 0.4;
@@ -514,7 +538,10 @@ function frame(t) {
     if (V3.auto && !CALM) V3.az -= dt * 0.28;
     const k3 = CALM ? 1 : 1 - Math.exp(-dt * 8);
     V3.saz += (V3.az - V3.saz) * k3; V3.sel += (V3.el - V3.sel) * k3; V3.sd += (V3.d - V3.sd) * k3;
-    az = V3.saz; el = V3.sel; d = V3.sd * camera.userData.k; ty0 = 0.55; sx0 = 0; sy0 = tall ? 0.04 : 0;
+    const xc = cars[V3.i];
+    if (xc) { const tgtK = V3.xt || 0; xc.xk = CALM ? tgtK : (xc.xk || 0) + (tgtK - (xc.xk || 0)) * (1 - Math.exp(-dt * 2.6)); if (Math.abs(xc.xk - tgtK) < 1e-3) xc.xk = tgtK; applyExplode(xc, xc.xk); }
+    const xk = xc ? xc.xk || 0 : 0;
+    az = V3.saz; el = V3.sel; d = V3.sd * camera.userData.k; ty0 = 0.55 + 0.75 * xk; sx0 = 0; sy0 = tall ? 0.04 : 0;
   }
   dir.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
   tgt.set(0, ty0, 0.1);
@@ -524,6 +551,55 @@ function frame(t) {
   camera.setViewOffset(W, H, -sx0 * W, sy0 * H, W, H);
   camera.updateMatrixWorld();
 
+  if (V3 && xlabs) {
+    const xc = cars[V3.i], ex = B[V3.i].car.explode, xk = xc ? xc.xk || 0 : 0;
+    if (ex && xc && xc.xp) {
+      if (xlabFor !== V3.i) {
+        xlabFor = V3.i;
+        xlabs.innerHTML = '<svg class="xlines" width="100%" height="100%"></svg>' + ex.map((e, j) => e.label ? `<div class="xlab" data-j="${j}"><b></b><span></span></div>` : '').join('') + '<p class="xnote">Simplified parts, from the build book</p>';
+        xlabs.querySelectorAll('.xlab').forEach(l => { const e = ex[+l.dataset.j]; l.querySelector('b').textContent = e.label; l.querySelector('span').textContent = e.note || ''; });
+        xlabs._h = null;
+      }
+      const op = xk < 0.02 ? 0 : sstep(0.75, 1, xk);
+      xlabs.querySelector('.xnote').style.opacity = op;
+      const labs = [...xlabs.querySelectorAll('.xlab')], svg = xlabs.querySelector('.xlines');
+      if (op > 0) {
+        if (!xlabs._h || xlabs._w !== innerWidth) { xlabs._w = innerWidth; xlabs._h = labs.map(l => [l.offsetWidth, l.offsetHeight]); }
+        const W = innerWidth, H = innerHeight, kk = xk * xk * (3 - 2 * xk), items = [];
+        labs.forEach((l, li) => {
+          const e = ex[+l.dataset.j], ps = xc.xp.filter(p => p.e === e); if (!ps.length) return;
+          const pick = e.mx ? ps.filter(p => p.ctr.x >= 0) : ps, use = pick.length ? pick : ps; xv.set(0, 0, 0);
+          use.forEach(p => xv.add(p.ctr).addScaledVector(p.off, kk)); xv.divideScalar(use.length);
+          const q = xv.clone().project(camera);
+          if (q.z >= 1) return;
+          items.push({ l, li, ax: (q.x + 1) / 2 * W, ay: (1 - q.y) / 2 * H });
+        });
+        // two balanced columns of callouts at the screen edges, stacked without overlaps, leader lines to each part
+        const pad = Math.max(14, Math.min(40, W * 0.03)), top = tall ? 150 : 118, bot = H - (tall ? 200 : 36), gap = 8;
+        items.sort((a2, b2) => a2.ax - b2.ax);
+        const half = Math.ceil(items.length / 2);
+        let lines = '';
+        for (const side of [0, 1]) {
+          const col = (side ? items.slice(half) : items.slice(0, half)).sort((a2, b2) => a2.ay - b2.ay);
+          const hs = col.map(it => xlabs._h[it.li][1]);
+          const ys = col.map((it, k2) => it.ay - hs[k2] / 2);
+          for (let k2 = 0; k2 < ys.length; k2++) ys[k2] = Math.max(ys[k2], k2 ? ys[k2 - 1] + hs[k2 - 1] + gap : top);
+          for (let k2 = ys.length - 1; k2 >= 0; k2--) ys[k2] = Math.min(ys[k2], k2 < ys.length - 1 ? ys[k2 + 1] - hs[k2] - gap : bot - hs[k2]);
+          for (let k2 = 0; k2 < ys.length; k2++) ys[k2] = Math.max(ys[k2], k2 ? ys[k2 - 1] + hs[k2 - 1] + 2 : top);
+          col.forEach((it, k2) => {
+            const [w2, h2] = xlabs._h[it.li], y = ys[k2];
+            const x = side ? W - pad - w2 : pad;
+            it.l.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+            it.l.classList.toggle('r', !!side);
+            const lx = side ? x - 4 : x + w2 + 4, ly = y + Math.min(15, h2 / 2);
+            lines += `<line x1="${lx.toFixed(1)}" y1="${ly.toFixed(1)}" x2="${it.ax.toFixed(1)}" y2="${it.ay.toFixed(1)}"/><circle cx="${it.ax.toFixed(1)}" cy="${it.ay.toFixed(1)}" r="3"/>`;
+          });
+        }
+        svg.innerHTML = lines; svg.style.opacity = op;
+        labs.forEach(l => { l.style.opacity = items.some(it => it.l === l) ? op : 0; });
+      } else { labs.forEach(l => l.style.opacity = 0); svg.style.opacity = 0; }
+    } else if (xlabFor !== -1) { xlabs.innerHTML = ''; xlabFor = -1; }
+  }
   right.setFromMatrixColumn(camera.matrixWorld, 0);
   bar.position.copy(tgt).addScaledVector(dir.clone().setY(0).normalize(), 2.6).addScaledVector(right, mx * 3.4);
   bar.position.y = 3.0 - my * 1.2;
