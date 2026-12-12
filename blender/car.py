@@ -594,6 +594,9 @@ else:
         boolean(gh, mk())
         ol = outline3d(poly, kind, sx)
         if len(ol) > 8: tube('WindowTrim', ol, 0.0065, CHROME, closed=True, res=2)
+        if poly is ws and len(ol) > 8:   # windshield frame: pillars + header, flush with the surface
+            fr_ = [(p[0], p[1] - 0.006, p[2]) for p in ol if p[2] > GH0 + 0.1]
+            if len(fr_) > 6: tube('WindowTrimWS', fr_, 0.014, CHROME, res=2)
     bpy.data.objects.remove(src, do_unlink=True)
     shade_smooth(gh, 35)
     glass = join(panes, 'Glass'); shade_smooth(glass, 60)
@@ -604,8 +607,6 @@ else:
     zd0 = zA + 0.25; zd1 = zd0 + 0.31     # vent-window divider leans back like the A-pillar
     for sx in (-1, 1):
         tube('VentDiv', [(sx * (gx(zd0, ybw(zd0)) + 0.003), ybw(zd0), zd0), (sx * (gx(zd1, yt(zd1)) + 0.003), yt(zd1) - 0.004, zd1)], 0.0065, CHROME)
-        # chrome A-pillar along the crown edge
-        tube('APillar', [(sx * (wr(z) + 0.006), roof(z) - crn(z) * 0.55, z) for z in np.linspace(GH0 + 0.04, ZH + 0.02, 12)], 0.014, CHROME)
         # two upright vents on the pillar behind the door glass
         for yc in (0.12, 0.25):
             zc_ = 0.80 + (0.012 if yc > 0.2 else 0.0); y_ = belt(zc_) + yc

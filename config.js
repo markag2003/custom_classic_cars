@@ -33,7 +33,7 @@ const SPLIT63_EXPLODE = [
 
 window.SITE = {
   // bump when the site or models change so browsers fetch fresh copies
-  version: '12',
+  version: '13',
   brand: {
     name: 'Custom Classic Cars',
     navMark: 'CUSTOM CLASSIC',
