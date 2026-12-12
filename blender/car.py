@@ -41,15 +41,17 @@ if not C1:
     hw0 = spline([[Z0, .30], [-2.13, .58], [-1.98, .74], [-1.7, .835], [-1.4, .87], [-0.8, .875], [0.0, .865], [0.6, .875], [1.1, .89], [1.55, .875], [1.9, .82], [2.1, .72], [Z1, .52]])
     flare = spline([[Z0, 0], [0.4, 0], [0.8, .018], [1.15, .045], [1.55, .035], [1.95, .01], [Z1, 0]]) if CFG.get('flare') else (lambda z: 0)
     hw = lambda z: hw0(z) + flare(z)
-    belt = spline([[Z0, .50], [-2.13, .60], [-2.0, .70], [-1.75, .79], [-1.45, .835], [-1.1, .845], [-0.6, .855], [0.0, .865], [0.6, .875], [1.1, .90], [1.5, .885], [1.9, .82], [2.15, .74], [Z1, .66]])
-    top = spline([[Z0, .50], [-2.08, .62], [-1.8, .72], [-1.4, .79], [-0.9, .84], [-0.5, .88], [-0.3, .87], [0.6, .86], [1.4, .87], [1.9, .82], [2.15, .73], [Z1, .66]])
+    belt = spline([[Z0, .50], [-2.05, .62], [-1.75, .73], [-1.45, .80], [-1.1, .78], [-0.6, .745], [0.0, .74], [0.6, .76], [1.1, .82], [1.5, .80], [1.9, .75], [2.15, .70], [Z1, .66]])
+    top = spline([[Z0, .50], [-2.08, .61], [-1.8, .70], [-1.4, .755], [-0.9, .80], [-0.5, .835], [-0.3, .80], [0.6, .76], [1.4, .79], [1.9, .77], [2.15, .71], [Z1, .66]])
     sill = spline([[Z0, .44], [-2.1, .40], [-1.9, .30], [-1.7, .22], [-1.2, .2], [1.4, .2], [1.7, .25], [2.0, .40], [Z1, .52]])
-    fb = spline([[Z0, 0], [-1.95, .035], [-1.45, .055], [-1.0, .03], [-0.5, .008], [0.2, 0], [0.7, .008], [1.1, .035], [1.55, .03], [2.0, .01], [Z1, 0]])
-    if not ROADSTER and CFG.get('crease'):   # traced from the side photo: low sharp crease, rolled shoulder, pointed tail
-        belt = spline([[Z0, .52], [-2.1, .60], [-1.9, .70], [-1.5, .78], [-1.2, .815], [-0.6, .835], [0.0, .84], [0.6, .845], [1.1, .875], [1.5, .865], [1.8, .82], [2.0, .75], [2.15, .66], [Z1, .56]])
-        top = spline([[Z0, .52], [-2.1, .61], [-1.9, .70], [-1.5, .79], [-1.2, .84], [-0.9, .87], [-0.5, .90], [-0.3, .88], [0.6, .855], [1.4, .87], [1.8, .83], [2.0, .76], [2.15, .67], [Z1, .56]])
-        fb = spline([[Z0, 0], [-1.95, .03], [-1.5, .06], [-1.0, .035], [-0.5, .01], [0.2, 0], [0.7, .008], [1.15, .035], [1.55, .03], [2.0, .008], [Z1, 0]])
-        ycr = spline([[Z0, .50], [-2.1, .53], [-1.9, .59], [-1.6, .645], [-1.2, .66], [0.0, .655], [0.6, .66], [1.1, .68], [1.6, .67], [1.95, .62], [2.15, .56], [Z1, .52]])
+    fb = spline([[Z0, 0], [-1.95, .04], [-1.45, .075], [-1.0, .045], [-0.5, .012], [0.2, 0], [0.7, .01], [1.1, .06], [1.55, .04], [2.0, .01], [Z1, 0]])
+    if not ROADSTER and CFG.get('crease'):   # taut panels: pointed V-nose, fender peak ridges, flat inward-leaning upper sides, sharp low crease
+        hw = spline([[Z0, .06], [-2.17, .22], [-2.08, .43], [-2.0, .59], [-1.93, .70], [-1.82, .80], [-1.6, .865], [-1.4, .88], [-1.0, .885], [0.0, .875], [0.6, .885], [1.1, .9], [1.45, .895], [1.8, .85], [2.0, .78], [2.12, .70], [2.19, .60], [Z1, .46]])
+        ycr = spline([[Z0, .50], [-2.1, .52], [-1.9, .575], [-1.6, .625], [-1.2, .645], [0.0, .65], [0.6, .655], [1.1, .67], [1.6, .665], [1.95, .64], [2.15, .61], [Z1, .59]])
+        belt = spline([[Z0, .52], [-2.1, .60], [-1.95, .72], [-1.7, .80], [-1.45, .85], [-1.2, .865], [-0.9, .865], [-0.6, .855], [0.0, .84], [0.6, .845], [1.0, .87], [1.3, .885], [1.6, .865], [1.85, .82], [2.05, .74], [2.18, .66], [Z1, .60]])
+        xrid = spline([[Z0, .04], [-2.1, .3], [-1.95, .52], [-1.7, .62], [-1.3, .66], [-0.9, .70], [-0.6, .76], [-0.3, .80], [0.6, .81], [0.95, .78], [1.2, .72], [1.5, .70], [1.8, .66], [2.05, .60], [2.18, .50], [Z1, .36]])
+        top = spline([[Z0, .5], [-2.1, .57], [-1.9, .65], [-1.6, .72], [-1.3, .77], [-0.9, .81], [-0.6, .84], [-0.45, .855], [-0.3, .85], [0.6, .84], [1.0, .83], [1.4, .81], [1.8, .78], [2.05, .72], [2.18, .645], [Z1, .595]])
+        fb = lambda z: 0
         sill = spline([[Z0, .44], [-2.1, .40], [-1.9, .31], [-1.7, .23], [-1.2, .21], [1.4, .21], [1.7, .26], [2.0, .40], [Z1, .50]])
     elif not ROADSTER:   # the split-window keeps its original body; only its windows were reworked
         belt = spline([[Z0, .50], [-2.05, .62], [-1.75, .73], [-1.45, .80], [-1.1, .78], [-0.6, .745], [0.0, .74], [0.6, .76], [1.1, .82], [1.5, .80], [1.9, .75], [2.15, .70], [Z1, .66]])
@@ -80,8 +82,8 @@ else:
     COCK = (-0.14, 0.72)
 
 CRZ = (not C1) and (not ROADSTER) and bool(CFG.get('crease'))
-BU = 7 if CRZ else 0
-A, Bn, Cn = 16, (16 if C1 else 8), 4
+BU = 6 if CRZ else 0
+A, Bn, Cn = (12 if CRZ else 16), (16 if C1 else 8), 4
 WRAPW = 0.35 if C1 else (0.08 if ROADSTER else 0.0)   # windshield wrap (how far its sides sweep back)
 HWW = 0.70 if C1 else 0.69
 def wrapz(x): return WRAPW * min(1.0, abs(x) / HWW) ** 3
@@ -91,8 +93,26 @@ def dip_at(z, x):
 CREASE = A - 1 + BU
 
 def section(z):
+    if CRZ:   # top: centre to the fender ridge (slightly concave hood), ridge to crease (flat), crease to sill (tucks under)
+        h, xr, yr, yc, ycr_ = hw(z), min(xrid(z), hw(z) - 0.06), belt(z), top(z), min(ycr(z), belt(z) - 0.03)
+        pts = []
+        for i in range(A):
+            s_ = i / (A - 1); x = xr * s_
+            y = yc + (yr - yc) * s_ ** 1.7 + ridge(z) * gauss(x, 0, 0.22) * (1 - s_)
+            D = dip_at(z, x)
+            if D > 0: y -= D * (1 - ss(CW - 0.06, CW, x))
+            pts.append((x, y))
+        for j in range(1, BU + 1):
+            t = j / BU; pts.append((xr + (h - xr) * t ** 0.85, yr - (yr - ycr_) * t))
+        yb = min(sill(z), ycr_ - 0.06)
+        for j in range(1, Bn + 1):
+            u = j / Bn; pts.append((h - 0.085 * u ** 1.5, ycr_ - (ycr_ - yb) * u))
+        xs = pts[-1][0]
+        for k in range(1, Cn + 1):
+            v = k / Cn; pts.append((xs * (1 - v) * 0.999 + 0.001 * (1 - v), yb - 0.006 * math.sin(math.pi * v)))
+        return pts
     h = hw(z); yt = top(z); yb0 = belt(z); f = fb(z)
-    SHm = SH if C1 else (0.07 if CRZ else 0.0)
+    SHm = SH if C1 else 0.0
     ht = h - SHm
     pts = []
     for i in range(A):
@@ -105,23 +125,23 @@ def section(z):
         if D > 0: y -= D * (1 - ss(CW - 0.06, CW, x))
         pts.append((x, y))
     yte = pts[-1][1]
-    if CRZ:   # shoulder rolls out and down to the sharp crease at full width
-        yc_ = min(ycr(z), yte - 0.02)
-        for j in range(1, BU + 1):
-            t = j / BU
-            pts.append((ht + (h - ht) * math.sin(t * math.pi / 2) ** 0.75, yte - (yte - yc_) * t ** 1.35))
-        yte = pts[-1][1]
     yb = min(sill(z), yte - 0.06)
     for j in range(1, Bn + 1):
         u = j / Bn; y = yte - (yte - yb) * u
-        if CRZ: x = h * (1 - 0.075 * u ** 1.5)
-        elif C1: x = h - SHm * max(0.0, (UW - u) / UW) ** 2 - BT * max(0.0, (u - UW) / (1 - UW)) ** 2.5
+        if C1: x = h - SHm * max(0.0, (UW - u) / UW) ** 2 - BT * max(0.0, (u - UW) / (1 - UW)) ** 2.5
         else: x = h * (1 - TUCK * u * u)
         pts.append((x, y))
     xs = pts[-1][0]
     for k in range(1, Cn + 1):
         v = k / Cn; pts.append((xs * (1 - v) * 0.999 + 0.001 * (1 - v), yb - 0.006 * math.sin(math.pi * v)))
     return pts
+
+def surf_side_x(z, y):   # outer surface x at height y (between the top edge and the sill)
+    pts = section(z); best = None
+    for (x1, y1), (x2, y2) in zip(pts[A - 1:-Cn], pts[A:-Cn + 1]):
+        if (y1 - y) * (y2 - y) <= 0 and y1 != y2:
+            best = x1 + (x2 - x1) * (y - y1) / (y2 - y1); break
+    return best if best is not None else hw(z)
 
 def ring(z):
     half = section(z)
@@ -132,11 +152,20 @@ def surf_y(z, x):
     xs_ = [p[0] for p in pts]; ys_ = [p[1] for p in pts]
     return float(np.interp(abs(x), xs_, ys_))
 
-NZ = 150 if C1 else 118
+NZ = 150 if C1 else (150 if CRZ else 118)
 zs = [Z0 + (Z1 - Z0) * (0.5 - 0.5 * math.cos(math.pi * i / NZ)) for i in range(NZ + 1)]
 rings = [ring(z) for z in zs]
 M = len(rings[0])
 body = new_obj('Body', grid_mesh('Body', rings, crease_cols=([] if C1 else [CREASE, M - CREASE])), PAINT)
+if CRZ:
+    bmr = bmesh.new(); bmr.from_mesh(body.data); bmr.verts.ensure_lookup_table()
+    cl = bmr.edges.layers.float.get('crease_edge') or bmr.edges.layers.float.new('crease_edge')
+    for i in range(len(rings) - 1):
+        zm = (zs[i] + zs[i + 1]) / 2; wgt = 0.75 * ss(0.015, 0.05, belt(zm) - top(zm))
+        for k in (A - 1, M - (A - 1)):
+            e = bmr.edges.get((bmr.verts[i * M + k], bmr.verts[(i + 1) * M + k]))
+            if e: e[cl] = wgt
+    bmr.to_mesh(body.data); bmr.free()
 body.data.materials.append(PAINT2); body.data.materials.append(LEATHER_D); body.data.materials.append(BLACK); body.data.materials.append(CHROME)
 subsurf(body, 1); apply_all(body)
 
@@ -149,14 +178,17 @@ def end_z(x, front):
 
 for z in (WF, WR):      # arch cutters only reach the outer fenders, never the hood or deck
     for sx in (-1, 1):
-        boolean(body, cyl('archcut', (sx * 1.0, WRAD, z), 0.41 if C1 else (0.37 if CRZ else 0.405), 1.0, 'x', verts=56))
+        boolean(body, cyl('archcut', (sx * 1.0, WRAD, z), 0.41 if C1 else (0.36 if CRZ else 0.405), 1.0, 'x', verts=56))
 
 def slab(c, s, rot=(0, 0, 0)): return box('gap', c, s, rot)
 if not C1:
     for sx in (-1, 1):
         boolean(body, slab((sx * 0.9, 0.55, -0.43), (0.06, 0.76, 0.004)))
         boolean(body, slab((sx * 0.9, 0.55, 0.70 if not ROADSTER else 0.6), (0.06, 0.76, 0.004), rot=(0.14, 0, 0)))
-        boolean(body, slab((sx * 0.53, 0.9, -1.25), (0.004, 0.25, 1.62)))
+        if CRZ:
+            ang = math.atan2(0.3, 1.62)
+            boolean(body, slab((sx * 0.35, 0.9, -1.27), (0.004, 0.3, 1.66), rot=(0, -sx * ang, 0)))
+        else: boolean(body, slab((sx * 0.53, 0.9, -1.25), (0.004, 0.25, 1.62)))
         for zc in (-1.98, -1.62): boolean(body, slab((sx * 0.57, 0.85, zc), (0.30, 0.25, 0.004)))
         for xc in (0.42, 0.72): boolean(body, slab((sx * xc, 0.85, -1.8), (0.004, 0.25, 0.36)))
     boolean(body, slab((0, 0.95, -0.46), (1.06, 0.3, 0.004)))
@@ -325,7 +357,8 @@ shade_smooth(body, 35)
 
 if CFG.get('mech') and not C1:   # lift-off hood panel for the exploded view (the seams are already cut)
     def is_hood(f):
-        c = f.calc_center_median(); return abs(c.x) < 0.53 and -2.04 < -c.y < -0.47 and c.z > 0.55 and f.normal.z > 0.1
+        c = f.calc_center_median(); zz = -c.y; xl = (0.2 + 0.3 * min(1, max(0, (zz + 2.08) / 1.62))) if CRZ else 0.53
+        return abs(c.x) < xl and -2.06 < zz < -0.47 and c.z > 0.5 and f.normal.z > 0.1
     def keep_faces(obj, pred):
         bm_ = bmesh.new(); bm_.from_mesh(obj.data); bmesh.ops.delete(bm_, geom=[f for f in bm_.faces if not pred(f)], context='FACES'); bm_.to_mesh(obj.data); bm_.free()
     HOOD = body.copy(); HOOD.data = body.data.copy(); bpy.context.scene.collection.objects.link(HOOD); HOOD.name = 'X_Hood'
@@ -631,8 +664,8 @@ for z in (WF, WR):
 # ---------------------------------------------------------------- interior
 inter = []
 if C1: CY, BY, BH, SZ = 0.34, 0.60, 0.48, 0.40
-elif ROADSTER: CY, BY, BH, SZ = 0.335, 0.54, 0.44, 0.2
-else: CY, BY, BH, SZ = 0.335, 0.54, 0.44, 0.42
+elif ROADSTER: CY, BY, BH, SZ = 0.33, 0.52, 0.42, 0.2
+else: CY, BY, BH, SZ = 0.33, 0.52, 0.42, 0.42
 for sx in (-0.34, 0.34):
     c = box('cush', (sx, CY, SZ), (0.46, 0.12, 0.5), m=LEATHER, bevel=0.04, segs=3)
     bk = box('back', (sx, BY, SZ + 0.28), (0.46, BH, 0.12), m=LEATHER, bevel=0.04, segs=3)
@@ -653,7 +686,7 @@ inter.append(box('gauges', (-0.34, belt(DZ) - 0.05, DZ + 0.155), (0.36, 0.1, 0.0
 inter.append(box('console', (0, CY - 0.02, SZ - 0.32), (0.22, 0.2, 0.9), m=LEATHER_D, bevel=0.05, segs=3))
 for sx in (-1, 1):
     inter.append(box('doorcard', (sx * (CW - 0.02), belt((COCK[0] + COCK[1]) / 2) - 0.2, (COCK[0] + COCK[1]) / 2), (0.05, 0.3, COCK[1] - COCK[0] - 0.1), m=LEATHER, bevel=0.02))
-SWC = (-0.34, 0.90 if not C1 else 0.95, DZ + 0.30)
+SWC = (-0.34, 0.86 if not C1 else 0.95, DZ + 0.30)
 bpy.ops.mesh.primitive_torus_add(major_radius=0.19, minor_radius=0.016, major_segments=64, minor_segments=10, location=B(*SWC))
 sw = bpy.context.active_object; sw.rotation_euler = (math.radians(90 + 25), 0, 0); bpy.ops.object.transform_apply(rotation=True)
 sw.data.materials.append(WOOD if CFG.get('wood_wheel') else LEATHER_D); inter.append(sw)
@@ -677,7 +710,7 @@ for sx in (-1, 1):
     bpy.ops.mesh.primitive_uv_sphere_add(radius=0.055, location=B(x + sx * 0.01, y0 + 0.12, mz)); mm = bpy.context.active_object
     mm.scale = (0.75, 1.4, 0.85); bpy.ops.object.transform_apply(scale=True); mm.data.materials.append(CHROME); shade_smooth(mm, 80); ch.append(mm)
     hz = (COCK[1] - 0.15) if not C1 else 0.62
-    ch.append(box('handle', (sx * (hw(hz) + 0.004), belt(hz) - 0.07, hz), (0.016, 0.022, 0.15), m=CHROME, bevel=0.006))
+    ch.append(box('handle', (sx * ((surf_side_x(hz, belt(hz) - 0.07) if CRZ else hw(hz)) + 0.004), belt(hz) - 0.07, hz), (0.016, 0.022, 0.15), m=CHROME, bevel=0.006))
     if CFG.get('sidepipes'):
         dst = PIPES[sx] if CFG.get('mech') else ch
         for k in range(6):

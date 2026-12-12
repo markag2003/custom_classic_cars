@@ -85,7 +85,7 @@ group('X_Driveshaft', [cyl('dshaft', (0, 0.315, (0.38 + RZ - 0.3) / 2), 0.04, RZ
 
 # ------------------------------------------------------------------ LS3 (fabricated intake, polished coil covers, front drive)
 eng = []
-EZ0, EZ1, CY = -1.24, -0.64, 0.42
+EZ0, EZ1, CY = -1.24, -0.64, 0.34
 EC = (EZ0 + EZ1) / 2
 eng.append(box('block', (0, CY + 0.05, EC), (0.42, 0.34, EZ1 - EZ0), m=ENG_M, bevel=0.02))
 for sx in (-1, 1):
@@ -99,7 +99,7 @@ for sx in (-1, 1):
         eng.append(cc)
     eng += [hd, vc]
     eng.append(box('fuelrail', (sx * 0.13, CY + 0.36, EC), (0.02, 0.02, EZ1 - EZ0 - 0.1), m=POL_M))
-eng.append(box('plenum', (0, CY + 0.36, EC + 0.02), (0.2, 0.12, EZ1 - EZ0 - 0.04), m=POL_M, bevel=0.03, segs=3))
+eng.append(box('plenum', (0, CY + 0.35, EC + 0.02), (0.2, 0.1, EZ1 - EZ0 - 0.04), m=POL_M, bevel=0.03, segs=3))
 for k in range(4):
     for sx in (-1, 1): eng.append(beam('runner', (0, CY + 0.34, EZ0 + 0.1 + k * 0.13), (sx * 0.15, CY + 0.31, EZ0 + 0.1 + k * 0.13), 0.04, 0.035, POL_M))
 eng.append(cyl('throttle', (0, CY + 0.36, EZ0 - 0.06), 0.05, 0.1, 'z', m=POL_M, verts=24))
