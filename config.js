@@ -8,7 +8,7 @@
    ========================================================================== */
 window.SITE = {
   // bump when the site or models change so browsers fetch fresh copies
-  version: '10',
+  version: '11',
   brand: {
     name: 'Custom Classic Cars',
     navMark: 'CUSTOM CLASSIC',
