@@ -7,6 +7,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import Lenis from 'lenis';
+import { buildLake, buildShop } from './scenes.js';
 
 const C = window.SITE, CCC = window.CCC;
 const Q = new URLSearchParams(location.search);
@@ -31,7 +32,9 @@ renderer.toneMappingExposure = 1.05;
 renderer.debug.checkShaderErrors = Q.has('debug');
 $('#gl').addEventListener('webglcontextlost', e => { e.preventDefault(); CCC.fail(); });
 RectAreaLightUniformsLib.init();
+if (HQ) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; }
 const scene = new THREE.Scene();
+const studio = new THREE.Group(); scene.add(studio);   // everything that belongs to the dark studio setting
 scene.environmentIntensity = 0;
 const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
 
@@ -65,7 +68,7 @@ function hexRig(on) {
 }
 const hexOn = new Float32Array(cells.length);
 const rig = hexRig(hexOn);
-scene.add(rig);
+studio.add(rig);
 
 /* ---------- reflection environment: same grid, side softboxes, horizon band ---------- */
 {
@@ -92,6 +95,7 @@ scene.add(rig);
   scene.environment = pm.fromScene(env, 0.008, 0.1, 100, { size: HQ ? 512 : 256, position: new THREE.Vector3(0, 0.9, 0) }).texture;
   pm.dispose();
 }
+const studioEnv = scene.environment;
 
 /* ---------- background: dark studio, soft horizon, drifting haze ---------- */
 const NOISE = `float h3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -118,7 +122,7 @@ const bg = new THREE.Mesh(new THREE.SphereGeometry(60, 48, 24), new THREE.Shader
     }`,
 }));
 bg.renderOrder = -1;
-scene.add(bg);
+studio.add(bg);
 
 /* ---------- floor: dark poured resin, edge dissolves ---------- */
 {
@@ -129,7 +133,7 @@ scene.add(bg);
   const floor = new THREE.Mesh(new THREE.CircleGeometry(26, 72).rotateX(-Math.PI / 2),
     new THREE.MeshStandardMaterial({ color: 0x0a0a0c, roughness: 0.2, metalness: 0, transparent: true, opacity: HQ ? 0.8 : 1, alphaMap: new THREE.CanvasTexture(cv), depthWrite: false }));
   floor.renderOrder = 1;
-  scene.add(floor);
+  studio.add(floor);
   const sc = document.createElement('canvas'); sc.width = 256; sc.height = 512;
   const sg = sc.getContext('2d'); sg.fillStyle = '#fff'; sg.fillRect(0, 0, 256, 512);
   sg.filter = 'blur(22px)'; sg.fillStyle = '#1a1a1a'; sg.beginPath(); sg.roundRect(48, 40, 160, 432, 70); sg.fill();
@@ -161,7 +165,7 @@ const pU = { uTime: { value: 0 }, uPx: { value: 1 }, uLight: { value: 0 } };
       void main(){ float a = smoothstep(0.5, 0.0, length(gl_PointCoord - 0.5)); gl_FragColor = vec4(vec3(1.0, 0.95, 0.88) * a * vA * 0.42 * uLight, 1.0); }`,
   }));
   pts.renderOrder = 5; pts.frustumCulled = false;
-  scene.add(pts);
+  studio.add(pts);
 }
 
 /* ---------- inspection light bar follows the pointer ---------- */
@@ -212,7 +216,7 @@ function makeCar(i) {
   const raw = buildCar(B[i].car), paint = raw.userData.paint;
   const car = mergeCar(raw);
   const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 99);
-  car.traverse(o => { if (o.isMesh) o.material.clippingPlanes = [plane]; });
+  car.traverse(o => { if (o.isMesh) { o.material.clippingPlanes = [plane]; o.castShadow = true; } });
   car.visible = false; scene.add(car);
   let mir = null;
   if (HQ) { mir = car.clone(); mir.scale.y = -1; mir.visible = false; scene.add(mir); }
@@ -236,15 +240,18 @@ totalEmissiveRadiance += uGlowCol * uGlow * (exp(-gd * 40.0) * 1.6 + exp(-gd * 5
 // envMapIntensity); scaled by the studio lights each frame so the intro still fades in
 const boosted = [];
 function boost(m, v) { m.envMap = scene.environment; boosted.push([m, v]); }
+// convertible top: nodes named SoftTop* in the model, hidden unless the visitor puts the top up
+function applyTop(c) { [c.car, c.mir].forEach(g => g && g.traverse(o => { if (/^SoftTop/.test(o.name)) o.visible = !!c.topUp; })); }
 function loadGltf(i, done) {
-  const url = B[i].car.gltf;
+  const url = B[i].car.gltf && (B[i].car.gltf + (C.version ? (B[i].car.gltf.includes('?') ? '&' : '?') + 'v=' + C.version : ''));
   if (!url) { done && done(); return; }
   gltfLoader.load(url, g => {
     const c = cars[i], root = g.scene;
     const U = { uWipe: { value: -9 }, uGlow: { value: 0 }, uGlowCol: { value: new THREE.Color(1, 1, 1) } };
+    root.position.y = 0.012;   // tyres sit on the floor, not in it
     root.traverse(o => {
       if (!o.isMesh) return;
-      o.frustumCulled = false;
+      o.frustumCulled = false; o.castShadow = true;
       (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
         m.clippingPlanes = [c.plane];
         if (m.name === 'Paint') { glowPaint(m, U); boost(m, 1.2); }
@@ -255,6 +262,7 @@ function loadGltf(i, done) {
     });
     c.car.clear(); c.car.add(root);
     if (c.mir) { scene.remove(c.mir); c.mir = c.car.clone(); c.mir.scale.y = -1; scene.add(c.mir); }
+    applyTop(c);
     c.U = U;
     try { renderer.compile(scene, camera); } catch (e) {}
     done && done();
@@ -317,6 +325,29 @@ if (real) {
   FT._base = { front: 640 / 660, side: 545 / 560 };
   for (const k of ['front', 'side']) seqs[k].forEach(im => im._k = k);
 }
+
+/* ---------- settings: studio (default), lakeside, workshop ---------- */
+const SC = { studio: { env: studioEnv, exposure: 1.05, envI: 1, fog: null } };
+let SCN = 'studio';
+function setScene(n) {
+  if (!['studio', 'lake', 'shop'].includes(n)) n = 'studio';
+  if (n !== 'studio' && !SC[n]) {
+    try { SC[n] = (n === 'lake' ? buildLake : buildShop)({ renderer, HQ, CALM }); scene.add(SC[n].group); }
+    catch (e) { console.error(e); n = 'studio'; }
+  }
+  SCN = n;
+  for (const k in SC) if (SC[k].group) SC[k].group.visible = k === n;
+  studio.visible = n === 'studio'; word.visible = n === 'studio';
+  const s = SC[n];
+  scene.environment = s.env;
+  for (const [m] of boosted) { m.envMap = s.env; m.needsUpdate = true; }
+  renderer.toneMappingExposure = s.exposure; scene.fog = s.fog || null;
+  camera.far = n === 'lake' ? 900 : 200; camera.updateProjectionMatrix();
+  document.documentElement.dataset.scene = n;
+  try { renderer.compile(scene, camera); } catch (e) {}
+}
+addEventListener('ccc:scene', e => setScene(e.detail));
+setScene(CCC.scene || 'studio');
 
 /* ---------- scroll ---------- */
 const lenis = CALM ? null : new Lenis({ autoRaf: false, lerp: 0.085, wheelMultiplier: 0.9 });
@@ -384,6 +415,7 @@ addEventListener('ccc:360ctl', e => {
   if (!V3) return;
   const a = e.detail;
   if (a === 'auto') { V3.auto = !V3.auto; return; }
+  if (a === 'topon' || a === 'topoff') { const c = cars[V3.i]; if (c) { c.topUp = a === 'topon'; applyTop(c); } return; }
   V3.auto = false;
   if (a === 'left') V3.az += 0.4; if (a === 'right') V3.az -= 0.4;
   if (a === 'up') V3.el = clamp(V3.el + 0.12, 0.02, 1.15); if (a === 'down') V3.el = clamp(V3.el - 0.12, 0.02, 1.15);
@@ -446,10 +478,11 @@ function frame(t) {
     on += hexOn[i];
   });
   rig.geometry.attributes.aOn.needsUpdate = true;
-  const light = on / cells.length;
-  scene.environmentIntensity = light;
+  const light = SCN === 'studio' ? on / cells.length : sstep(0.2, 1.6, ti);
+  const eI = SC[SCN].envI;
+  scene.environmentIntensity = light * eI;
   bgU.uLight.value = light; pU.uLight.value = light;
-  for (const [m, v] of boosted) m.envMapIntensity = v * light;
+  for (const [m, v] of boosted) m.envMapIntensity = v * light * eI;
   bgU.uTime.value = pU.uTime.value = T;
   word.material.uniforms.uRev.value = sstep(1.1, 2.3, ti);
   word.material.uniforms.uOp.value = V3 ? 0 : light * (1 - sstep(0.12, 0.45, ys / (K[1] || 1)));
@@ -495,7 +528,8 @@ function frame(t) {
   bar.position.copy(tgt).addScaledVector(dir.clone().setY(0).normalize(), 2.6).addScaledVector(right, mx * 3.4);
   bar.position.y = 3.0 - my * 1.2;
   bar.lookAt(tgt.x, 0.5, tgt.z);
-  bar.intensity = 14 * sstep(1.4, 2.6, ti);
+  bar.intensity = SCN === 'studio' ? 14 * sstep(1.4, 2.6, ti) : 0;
+  if (SC[SCN].update) SC[SCN].update(T, camera.position);
   bgU.uGlowDir.value.copy(bar.position).normalize();
 
   // car by scroll (pure function of scroll position)
@@ -522,6 +556,7 @@ function frame(t) {
     if (!c) return; const v = i === V3.i; c.car.visible = v; if (c.mir) c.mir.visible = v;
     if (v) { c.plane.normal.set(0, 0, 1); c.plane.constant = 99; c.U.uGlow.value = 0; }
   });
+  if (SCN !== 'studio') cars.forEach(c => { if (c && c.mir) c.mir.visible = false; });
   const shownI = V3 ? V3.i : cb < 0 ? 0 : w > .5 ? cb : ca;
   if (real) {
     if (cars[0]) { cars[0].car.visible = false; if (cars[0].mir) cars[0].mir.visible = false; }
@@ -561,4 +596,4 @@ function frame(t) {
   renderer.render(scene, camera);
 }
 requestAnimationFrame(frame);
-window.__ccc = { renderer, scene, camera, frame, setScroll: y => { scrollTo(0, y); lenis?.scrollTo(y, { immediate: true }); ys = y; } };
+window.__ccc = { renderer, scene, camera, frame, setScene, setScroll: y => { scrollTo(0, y); lenis?.scrollTo(y, { immediate: true }); ys = y; } };

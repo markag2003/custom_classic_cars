@@ -6,7 +6,7 @@
 <title>Custom Classic Cars</title>
 <meta name="description" content="Custom Classic Cars builds classic Corvettes: 1958, 1963 split-window and 1965 builds, sold at Barrett-Jackson events.">
 <meta name="theme-color" content="#060607">
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=10">
 <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:'Archivo';font-style:normal;font-display:swap;font-weight:100 900;font-stretch:62% 125%;src:url(assets/archivo.woff2) format('woff2-variations'),url(assets/archivo.woff2) format('woff2')}
@@ -174,6 +174,15 @@ html.lock,html.lock body{overflow:hidden}
 footer{margin-top:auto;padding:14vh 0 calc(26px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;gap:20px;font:400 11px/1.6 var(--mono);color:var(--mute)}
 footer a{text-decoration:underline;text-underline-offset:3px}
 
+.scn{position:fixed;right:var(--pad);bottom:var(--pad);z-index:16;display:flex;gap:2px;padding:4px;border:1px solid var(--line);border-radius:999px;background:rgba(10,10,12,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;transition:opacity .6s}
+.on .scn{opacity:1}
+.scn button{height:34px;padding:0 13px;border-radius:999px;font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);transition:background .2s,color .2s}
+.scn button:hover{color:var(--ink)}
+.scn button[aria-checked=true]{background:var(--ink);color:#0a0a0a}
+.scn.in{position:static;opacity:1;border-color:var(--line)}
+.v3r{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+body.in360>.scn,.nogl .scn{display:none}
+@media (max-width:760px){.scn{right:50%;transform:translateX(50%);bottom:calc(14px + env(safe-area-inset-bottom))}.scn button{height:32px;padding:0 10px;font-size:10px}.scn.in{transform:none}.v3r .scn button{padding:0 8px}}
 .hud{position:fixed;left:var(--pad);bottom:var(--pad);z-index:15;font:500 10px/1.8 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);opacity:0;transition:opacity .6s}
 .hud b{color:var(--ink);font-weight:500}
 .on.past .hud{opacity:1}
@@ -227,7 +236,7 @@ footer a{text-decoration:underline;text-underline-offset:3px}
   .pk article:hover{transform:none}
 }
 </style>
-<script src="config.js"></script>
+<script src="config.js?v=10"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -247,7 +256,7 @@ footer a{text-decoration:underline;text-underline-offset:3px}
 <main id="main" tabindex="-1"></main>
 
 <noscript><style>.load{display:none}.nav{transform:translate(-50%,0)}.fallback{display:block}#gl{display:none}</style></noscript>
-<script src="render.js"></script>
-<script type="module" src="app.js"></script>
+<script src="render.js?v=10"></script>
+<script type="module" src="app.js?v=10"></script>
 </body>
 </html>

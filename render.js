@@ -8,7 +8,7 @@
   const lines = a => a.map(esc).join('<br>');
   const B = C.builds, N = B.length;
   const pad = n => String(n).padStart(2, '0');
-  const photo = (p, t) => C.photoDir + p + (t ? '-t' : '') + '.webp';
+  const photo = (p, t) => C.photoDir + p + (t ? '-t' : '') + '.webp' + (C.version ? '?v=' + C.version : '');
 
   $('.nav').innerHTML =
     `<a class="mark" href="#top" aria-label="${esc(C.brand.name)}, back to top">${esc(C.brand.navMark)}</a>` +
@@ -42,6 +42,8 @@
     return `<div class="f${f.type === 'textarea' ? ' full' : ''}"><label for="${id}">${esc(f.label)}${f.required ? ' <span class="req" aria-hidden="true">*</span>' : ''}</label>${ctl}<span class="err" id="${id}-e"></span></div>`;
   };
 
+  const SCN = C.scenes || [];
+  const scnBtns = SCN.map(s => `<button type="button" role="radio" data-scn="${esc(s.id)}" aria-checked="false" tabindex="-1">${esc(s.label)}</button>`).join('');
   $('#main').innerHTML = `
   <section class="hero" id="top" aria-labelledby="hero-h">
     <div class="side l">${lines(C.hero.sideLeft)}</div>
@@ -98,7 +100,7 @@
     </div>
   </dialog>
   <div class="v360" role="dialog" aria-modal="true" aria-labelledby="v3-t" hidden>
-    <div class="v3top"><div><p class="k">360° view</p><h3 id="v3-t"></h3></div><button type="button" class="ghost" data-v3="close">Close</button></div>
+    <div class="v3top"><div><p class="k">360° view</p><h3 id="v3-t"></h3></div><div class="v3r"><div class="scn in" role="radiogroup" aria-label="Setting">${scnBtns}</div><button type="button" class="ghost" data-v3="close">Close</button></div></div>
     <p class="v3hint" aria-hidden="true">Drag to spin · scroll or pinch to zoom</p>
     <div class="v3ctl" role="group" aria-label="View controls">
       <button type="button" data-v3="left" aria-label="Rotate left">⟲</button>
@@ -108,6 +110,7 @@
       <button type="button" data-v3="out" aria-label="Zoom out">−</button>
       <button type="button" data-v3="in" aria-label="Zoom in">+</button>
       <button type="button" data-v3="auto" aria-pressed="true" class="wide">Auto-spin</button>
+      <button type="button" data-v3="top" aria-pressed="false" class="wide" hidden>Top up</button>
     </div>
   </div>
   <dialog class="sheet" aria-labelledby="sh-t">
@@ -151,11 +154,13 @@
   /* 360° view overlay (the 3D scene listens for ccc:360 events) */
   document.body.append($('.v360'));   // outside <main>, which is hidden while the view is open
   const v3 = $('.v360'), v3auto = v3.querySelector('[data-v3="auto"]');
-  let v3opener = null;
+  let v3opener = null, v3cur = 0; const topState = {};
   const setAuto = on => v3auto.setAttribute('aria-pressed', String(on));
   function open360(i, from) {
     v3opener = from || null;
     $('#v3-t').textContent = B[i].name;
+    const tb = v3.querySelector('[data-v3="top"]'); tb.hidden = !(B[i].car && B[i].car.top);
+    const up = !!topState[i]; tb.setAttribute('aria-pressed', String(up)); tb.textContent = up ? 'Top down' : 'Top up'; v3cur = i;
     v3.hidden = false; document.body.classList.add('in360'); document.documentElement.classList.add('lock');
     setAuto(!CALM);
     dispatchEvent(new CustomEvent('ccc:360', { detail: i }));
@@ -176,6 +181,11 @@
     if (!c) return;
     const a = c.dataset.v3;
     if (a === 'close') return close360();
+    if (a === 'top') {
+      const up = !topState[v3cur]; topState[v3cur] = up;
+      c.setAttribute('aria-pressed', String(up)); c.textContent = up ? 'Top down' : 'Top up';
+      dispatchEvent(new CustomEvent('ccc:360ctl', { detail: up ? 'topon' : 'topoff' })); return;
+    }
     if (a === 'auto') setAuto(v3auto.getAttribute('aria-pressed') !== 'true'); else setAuto(false);
     dispatchEvent(new CustomEvent('ccc:360ctl', { detail: a }));
   });
@@ -189,6 +199,32 @@
       e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
     }
   });
+
+  /* setting switcher: studio, lakeside, workshop */
+  window.CCC = window.CCC || {};
+  if (SCN.length) {
+    const g = document.createElement('div'); g.className = 'scn'; g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', 'Setting'); g.innerHTML = scnBtns;
+    document.body.append(g);
+    const ids = SCN.map(s => s.id);
+    let cur0 = new URLSearchParams(location.search).get('scene');
+    if (!ids.includes(cur0)) { try { cur0 = localStorage.getItem('ccc-scene'); } catch (e) { cur0 = null; } }
+    if (!ids.includes(cur0)) cur0 = ids[0];
+    const mark = id => document.querySelectorAll('[data-scn]').forEach(b => { const on = b.dataset.scn === id; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+    const pick = (id, focus) => {
+      mark(id); window.CCC.scene = id;
+      try { localStorage.setItem('ccc-scene', id); } catch (e) {}
+      dispatchEvent(new CustomEvent('ccc:scene', { detail: id }));
+      if (focus) focus.focus();
+    };
+    window.CCC.scene = cur0; mark(cur0);
+    document.addEventListener('click', e => { const b = e.target.closest('[data-scn]'); if (b) pick(b.dataset.scn); });
+    document.addEventListener('keydown', e => {
+      const b = e.target.closest && e.target.closest('[data-scn]'); if (!b || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+      e.preventDefault(); e.stopPropagation();
+      const k = ids.indexOf(b.dataset.scn), n = ids[(k + (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1) + ids.length) % ids.length];
+      pick(n, b.parentElement.querySelector(`[data-scn="${n}"]`));
+    }, true);
+  }
 
   /* build sheet */
   const sh = $('.sheet');
@@ -245,7 +281,7 @@
 
   /* navigation: plain anchors; app.js upgrades to camera flights */
   function focusTarget(href) { const el = href === '#top' ? $('#main') : document.querySelector(href); el && el.focus({ preventScroll: true }); }
-  window.CCC = {
+  window.CCC = Object.assign(window.CCC || {}, {
     focusTarget,
     goto(href, smooth) {
       const el = href === '#top' ? document.body : document.querySelector(href);
@@ -258,7 +294,7 @@
       document.body.classList.add('nogl', 'go', 'on');
       document.querySelector('.hero').classList.add('in');
     },
-  };
+  });
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]');
     if (!a || a.classList.contains('skip')) return;

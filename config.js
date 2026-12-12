@@ -7,6 +7,8 @@
    drivetrain, auction lot numbers or results here once confirmed.
    ========================================================================== */
 window.SITE = {
+  // bump when the site or models change so browsers fetch fresh copies
+  version: '10',
   brand: {
     name: 'Custom Classic Cars',
     navMark: 'CUSTOM CLASSIC',
@@ -105,11 +107,14 @@ window.SITE = {
           ['Comfort & electrics', ['Vintage Air climate control', 'Power windows', 'Remote battery cut-off switch', 'Modern stereo with wireless iPhone and Android connection']],
         ],
       },
-      car: { gltf: 'assets/green60.gltf.json', model: 'conv58', paint: '#86ad93', metal: .5, rough: .26, sec: '#b4b9b3', interior: '#efe4cc', wheel: 'dish', tyreStripe: '#f2f0ea', whitewall: true, glow: '#b6ffd0' },
+      car: { gltf: 'assets/green60.gltf.json', top: true, model: 'conv58', paint: '#86ad93', metal: .5, rough: .26, sec: '#b4b9b3', interior: '#efe4cc', wheel: 'dish', tyreStripe: '#f2f0ea', whitewall: true, glow: '#b6ffd0' },
     },
   ],
 
   band: ['1958', '1960', '1963', '1965', 'Corvette'],
+
+  // settings the cars can be shown in (first is the default)
+  scenes: [{ id: 'studio', label: 'Studio' }, { id: 'lake', label: 'Lakeside' }, { id: 'shop', label: 'Workshop' }],
 
   auction: {
     title: 'Built here. Sold at Barrett-Jackson.',

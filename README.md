@@ -18,9 +18,21 @@ Live site (once GitHub Pages is on): https://markag2003.github.io/custom_classic
 | `src/` | Source of the 3D scene (`app.js`) and the code-built models of the other builds (`cars.js`) |
 | `blender/` | Blender files for all six cars plus the scripts that build them (see `blender/README.md`) |
 
+## Settings
+The switch at the bottom right (also in the 360° view) shows the cars in the
+dark **Studio**, at a **Lakeside** at golden hour (grass, ducks, a dock and a
+boathouse) or in the **Workshop**. The choice is remembered in the browser.
+`?scene=lake` or `?scene=shop` in the address opens a setting directly. The
+scenes are built in code in `src/scenes.js`; the workshop signs are original.
+
 ## 360° view
 Every build has a "360° view" button: drag to spin, scroll or pinch to zoom,
-arrow keys or the on-screen buttons, Esc to close.
+arrow keys or the on-screen buttons, Esc to close. The 1960 has a **Top up /
+Top down** button for its soft top.
+
+## Updating
+Bump `version` in `config.js` (and the `?v=` on the script tags in
+`index.html`) whenever files change, so browsers load the new copies.
 
 ## Edit content
 Open `config.js`. Each build has its text, specs, photos, optional `details`

@@ -106,8 +106,12 @@ def shade_smooth(o, angle=40):
         elif len(e.link_faces) != 2: pass
     b.to_mesh(o.data); b.free()
 
-def boolean(o, cutter, op='DIFFERENCE', self_=False):
+def boolean(o, cutter, op='DIFFERENCE', self_=False, mat_index=None):
     n0 = len(o.data.polygons)
+    if mat_index is not None:   # new faces from the cutter take this slot of the target (exact, no guessing)
+        cutter.data.materials.clear()
+        for mm in o.data.materials: cutter.data.materials.append(mm)
+        for p in cutter.data.polygons: p.material_index = mat_index
     m = o.modifiers.new('b', 'BOOLEAN'); m.object = cutter; m.operation = op; m.solver = 'EXACT'
     if self_: m.use_self = True
     apply_all(o)

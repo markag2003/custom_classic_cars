@@ -41,10 +41,10 @@ if not C1:
     hw0 = spline([[Z0, .30], [-2.13, .58], [-1.98, .74], [-1.7, .835], [-1.4, .87], [-0.8, .875], [0.0, .865], [0.6, .875], [1.1, .89], [1.55, .875], [1.9, .82], [2.1, .72], [Z1, .52]])
     flare = spline([[Z0, 0], [0.4, 0], [0.8, .018], [1.15, .045], [1.55, .035], [1.95, .01], [Z1, 0]]) if CFG.get('flare') else (lambda z: 0)
     hw = lambda z: hw0(z) + flare(z)
-    belt = spline([[Z0, .50], [-2.05, .62], [-1.75, .73], [-1.45, .80], [-1.1, .78], [-0.6, .745], [0.0, .74], [0.6, .76], [1.1, .82], [1.5, .80], [1.9, .75], [2.15, .70], [Z1, .66]])
-    top = spline([[Z0, .50], [-2.08, .61], [-1.8, .70], [-1.4, .755], [-0.9, .80], [-0.5, .835], [-0.3, .80], [0.6, .76], [1.4, .79], [1.9, .77], [2.15, .71], [Z1, .66]])
+    belt = spline([[Z0, .50], [-2.13, .60], [-2.0, .70], [-1.75, .79], [-1.45, .835], [-1.1, .845], [-0.6, .855], [0.0, .865], [0.6, .875], [1.1, .90], [1.5, .885], [1.9, .82], [2.15, .74], [Z1, .66]])
+    top = spline([[Z0, .50], [-2.08, .62], [-1.8, .72], [-1.4, .79], [-0.9, .84], [-0.5, .88], [-0.3, .87], [0.6, .86], [1.4, .87], [1.9, .82], [2.15, .73], [Z1, .66]])
     sill = spline([[Z0, .44], [-2.1, .40], [-1.9, .30], [-1.7, .22], [-1.2, .2], [1.4, .2], [1.7, .25], [2.0, .40], [Z1, .52]])
-    fb = spline([[Z0, 0], [-1.95, .04], [-1.45, .075], [-1.0, .045], [-0.5, .012], [0.2, 0], [0.7, .01], [1.1, .06], [1.55, .04], [2.0, .01], [Z1, 0]])
+    fb = spline([[Z0, 0], [-1.95, .035], [-1.45, .055], [-1.0, .03], [-0.5, .008], [0.2, 0], [0.7, .008], [1.1, .035], [1.55, .03], [2.0, .01], [Z1, 0]])
     ridge = spline([[Z0, 0], [-1.95, .012], [-1.4, .035], [-0.75, .045], [-0.5, .03], [-0.42, 0], [Z1, 0]]) if not CFG.get('stinger') else spline([[Z0, 0], [-1.95, .01], [-1.6, .03], [-0.75, .055], [-0.45, .03], [-0.38, 0], [Z1, 0]])
     deckridge = spline([[Z0, 0], [1.5, 0], [1.7, .016], [2.05, .02], [Z1, 0]])
     if ROADSTER: dip = spline([[Z0, 0], [-0.47, 0], [-0.36, .44], [0.62, .44], [0.78, 0], [Z1, 0]])
@@ -54,12 +54,14 @@ if not C1:
 else:
     # traced from the side profile of the build photos (short front overhang, long tail)
     Z0, Z1 = -2.07, 2.43; L = Z1 - Z0
-    hw = spline([[Z0, .40], [-2.04, .62], [-2.0, .74], [-1.95, .83], [-1.85, .885], [-1.5, .905], [0, .9], [1.3, .91], [1.8, .89], [2.1, .83], [2.3, .7], [2.4, .52], [Z1, .36]])
+    hw = spline([[Z0, .40], [-2.04, .62], [-2.0, .75], [-1.95, .85], [-1.85, .895], [-1.5, .905], [0, .9], [1.3, .91], [1.8, .89], [2.1, .83], [2.3, .7], [2.4, .52], [Z1, .36]])
     belt = spline([[Z0, .50], [-2.02, .66], [-1.95, .785], [-1.8, .83], [-1.4, .83], [-0.8, .85], [-0.15, .875], [0.4, .88], [0.9, .895], [1.3, .905], [1.7, .885], [2.0, .82], [2.25, .70], [Z1, .50]])
     top = spline([[Z0, .50], [-2.03, .66], [-1.95, .75], [-1.8, .80], [-1.5, .84], [-1.0, .885], [-0.5, .925], [-0.2, .94], [0.4, .93], [0.9, .925], [1.3, .925], [1.7, .9], [2.0, .84], [2.25, .72], [Z1, .52]])
     sill = spline([[Z0, .44], [-2.0, .36], [-1.88, .31], [-1.72, .25], [-1.55, .205], [-0.5, .195], [1.5, .2], [1.68, .26], [1.85, .30], [2.1, .29], [2.3, .33], [Z1, .44]])
     fb = spline([[Z0, 0], [-2.0, .07], [-1.92, .12], [-1.8, .095], [-1.6, .06], [-1.3, .035], [-0.8, .012], [-0.3, 0], [0.8, 0], [1.1, .012], [1.4, .028], [1.8, .028], [2.15, .012], [Z1, 0]])
-    hb = spline([[Z0, 0], [-1.95, 0], [-1.8, .018], [-1.4, .028], [-0.6, .03], [-0.32, .022], [-0.2, 0], [Z1, 0]])   # raised centre hood panel
+    HB = CFG.get('hood_panel', 1.0)
+    hb0 = spline([[Z0, 0], [-1.95, 0], [-1.8, .018], [-1.4, .028], [-0.6, .03], [-0.32, .022], [-0.2, 0], [Z1, 0]])   # raised centre hood panel
+    hb = lambda z: hb0(z) * HB
     wp = spline([[Z0, .18], [-1.8, .2], [-1.2, .26], [-0.5, .32], [Z1, .32]])
     ridge = lambda z: 0; deckridge = lambda z: 0; flare = lambda z: 0
     dip = spline([[Z0, 0], [-0.18, 0], [-0.08, .40], [0.62, .40], [0.78, 0], [Z1, 0]])
@@ -105,6 +107,11 @@ def ring(z):
     half = section(z)
     return [(x, y, z) for x, y in half] + [(-x, y, z) for x, y in reversed(half[1:-1])]
 
+def surf_y(z, x):
+    pts = section(z)[:A]
+    xs_ = [p[0] for p in pts]; ys_ = [p[1] for p in pts]
+    return float(np.interp(abs(x), xs_, ys_))
+
 NZ = 150 if C1 else 118
 zs = [Z0 + (Z1 - Z0) * (0.5 - 0.5 * math.cos(math.pi * i / NZ)) for i in range(NZ + 1)]
 rings = [ring(z) for z in zs]
@@ -127,8 +134,8 @@ for z in (WF, WR):      # arch cutters only reach the outer fenders, never the h
 def slab(c, s, rot=(0, 0, 0)): return box('gap', c, s, rot)
 if not C1:
     for sx in (-1, 1):
-        boolean(body, slab((sx * 0.9, 0.48, -0.43), (0.06, 0.62, 0.004)))
-        boolean(body, slab((sx * 0.9, 0.48, 0.70 if not ROADSTER else 0.6), (0.06, 0.62, 0.004), rot=(0.14, 0, 0)))
+        boolean(body, slab((sx * 0.9, 0.55, -0.43), (0.06, 0.76, 0.004)))
+        boolean(body, slab((sx * 0.9, 0.55, 0.70 if not ROADSTER else 0.6), (0.06, 0.76, 0.004), rot=(0.14, 0, 0)))
         boolean(body, slab((sx * 0.53, 0.9, -1.25), (0.004, 0.25, 1.62)))
         for zc in (-1.98, -1.62): boolean(body, slab((sx * 0.57, 0.85, zc), (0.30, 0.25, 0.004)))
         for xc in (0.42, 0.72): boolean(body, slab((sx * xc, 0.85, -1.8), (0.004, 0.25, 0.36)))
@@ -136,7 +143,7 @@ if not C1:
     if ROADSTER:   # rear deck lid seam behind the cockpit
         boolean(body, slab((0, 0.95, 0.86), (1.2, 0.3, 0.004)))
     if CFG.get('hood_grilles'):
-        for sx in (-1, 1): boolean(body, box('hg', (sx * 0.285, 0.83, -0.86), (0.22, 0.05, 0.34)))
+        for sx in (-1, 1): boolean(body, box('hg', (sx * 0.285, surf_y(-0.86, 0.285) - 0.004, -0.86), (0.22, 0.05, 0.34)))
     if CFG.get('vents') == '63':
         for sx in (-1, 1):
             for y in (0.49, 0.56): boolean(body, box('fv', (sx * 0.9, y, -0.9), (0.08, 0.035, 0.36)))
@@ -185,15 +192,15 @@ if C1:
     gcut.scale = (GA, 1, GB); bpy.ops.object.select_all(action='DESELECT'); gcut.select_set(True)
     bpy.context.view_layer.objects.active = gcut; bpy.ops.object.transform_apply(scale=True)
     # --- headlight tunnels (twin lamps per side) and the dark openings below them
-    LY, LR = 0.762, 0.085
-    lamps = [(sx * x, front_z(bv, sx * x, LY)) for sx in (-1, 1) for x in (0.605, 0.79)]
+    LY, LR = 0.762, 0.081
+    lamps = [(sx * x, front_z(bv, sx * x, LY)) for sx in (-1, 1) for x in (0.6, 0.765)]
     under = [(sx, front_z(bv, sx * 0.68, 0.53)) for sx in (-1, 1)]
-    boolean(body, gcut)
-    for (lx, lz) in lamps: boolean(body, cyl('lcut', (lx, LY, lz - 0.2 + 0.065), LR, 0.4, 'z', verts=40))
-    for sx, uz in under: boolean(body, box('ucut', (sx * 0.68, 0.53, uz + 0.0), (0.30, 0.15, 0.2), bevel=0.04, segs=3))
-    mark(lambda x, y, z, p: (x / GA) ** 2 + ((y - GY) / GB) ** 2 <= 1.02 and zg - 0.03 < z < zg + 0.2, 3)
-    mark(lambda x, y, z, p: any((x - lx) ** 2 + (y - LY) ** 2 <= (LR + 0.003) ** 2 and lz - 0.03 < z < lz + 0.2 for lx, lz in lamps), 4)
-    mark(lambda x, y, z, p: any(abs(x - sx * 0.68) < 0.152 and abs(y - 0.53) < 0.077 and uz - 0.03 < z < uz + 0.15 for sx, uz in under), 3)
+    boolean(body, gcut, mat_index=3)
+    for (lx, lz) in lamps: boolean(body, cyl('lcut', (lx, LY, lz - 0.2 + 0.05), LR, 0.4, 'z', verts=48), mat_index=4)
+    for sx, uz in under:
+        uc = cyl('ucut', (sx * 0.675, 0.53, uz), 1.0, 0.24, 'z', verts=48); uc.scale = (0.145, 1, 0.07)
+        bpy.ops.object.select_all(action='DESELECT'); uc.select_set(True); bpy.context.view_layer.objects.active = uc; bpy.ops.object.transform_apply(scale=True)
+        boolean(body, uc, mat_index=3)
 
     bv = bvh_body()
     # --- side coves: recessed outline groove (reads as the dark stroke), second colour inside
@@ -210,7 +217,7 @@ if C1:
         gt = tube('groove', pts, 0.0062, None, closed=True, res=3)
         bmg = bmesh.new(); bmg.from_mesh(gt.data); bmesh.ops.remove_doubles(bmg, verts=bmg.verts, dist=1e-5)
         bmesh.ops.recalc_face_normals(bmg, faces=bmg.faces); bmg.to_mesh(gt.data); bmg.free()
-        boolean(body, gt, self_=True)
+        boolean(body, gt, self_=True, mat_index=3)
     segs2d = [(path[i], path[i + 1]) for i in range(len(path) - 1)]
     def near_path(z, y, d=0.0085):
         for (a, b) in segs2d:
@@ -218,7 +225,6 @@ if C1:
             t = max(0, min(1, ((z - az) * vz + (y - ay) * vy) / L2))
             if (z - az - t * vz) ** 2 + (y - ay - t * vy) ** 2 < d * d: return True
         return False
-    mark(lambda x, y, z, p: abs(x) > 0.6 and -1.2 < z < TIP + 0.03 and 0.33 < y < 0.73 and near_path(z, y), 3)
     mark(lambda x, y, z, p: p.material_index == 0 and abs(p.normal.x) > 0.25 and -1.3 < z <= TIP and ybot(z) < y < ytop(z), 1)
     # three chrome spears stepped along the arch line
     for sx in (-1, 1):
@@ -248,7 +254,7 @@ if C1:
         bpy.ops.mesh.primitive_torus_add(major_radius=LR + 0.002, minor_radius=0.0085, major_segments=48, minor_segments=8, location=B(lx, LY, lz + 0.004))
         t = bpy.context.active_object; t.rotation_euler = (math.pi / 2, 0, 0); bpy.ops.object.transform_apply(rotation=True); t.data.materials.append(CHROME); c1_parts.append(t)
     for sx in (-1, 1):   # chrome bezel enclosing each lamp pair
-        xa, xb_ = 0.605, 0.79; rr = LR + 0.016; cap = []
+        xa, xb_ = 0.6, 0.765; rr = LR + 0.015; cap = []
         for i in range(56):
             a = 2 * math.pi * i / 56; cxl = xb_ if math.cos(a) >= 0 else xa
             x = sx * (cxl + rr * math.cos(a)); y = LY + rr * math.sin(a)
@@ -321,8 +327,9 @@ for sx in (-1, 1):
             parts.append(box('fvs', (sx * (hw(-0.9) - 0.006), y, -0.9), (0.012, 0.008, 0.34), m=CHROME, bevel=0.003))
             for k in range(3): parts.append(box('fvs2', (sx * (hw(-0.9) - 0.01), y, -1.02 + k * 0.12), (0.01, 0.03, 0.006), m=SATIN))
     if CFG.get('hood_grilles'):
-        for k in range(14): parts.append(box('hgs', (sx * 0.285, 0.818, -1.02 + k * 0.024), (0.21, 0.01, 0.008), m=SATIN))
-        for k in range(9): parts.append(box('hgs2', (sx * (0.18 + k * 0.026), 0.824, -0.86), (0.006, 0.01, 0.33), m=SATIN))
+        HGY = surf_y(-0.86, 0.285) - 0.004
+        for k in range(14): parts.append(box('hgs', (sx * 0.285, HGY - 0.018, -1.02 + k * 0.024), (0.21, 0.01, 0.008), m=SATIN))
+        for k in range(9): parts.append(box('hgs2', (sx * (0.18 + k * 0.026), HGY - 0.012, -0.86), (0.006, 0.01, 0.33), m=SATIN))
 join(parts, 'VentInserts')
 
 wells = []
@@ -388,7 +395,11 @@ def wing_window(sx, base_pts):
     bmesh.ops.subdivide_edges(bm_, edges=bm_.edges[:], cuts=3, use_grid_fill=True)
     bm_.to_mesh(gm); bm_.free()
     g = new_obj('VentGlass', gm, GLASS)
-    fr = tube('VentFrame', [f0, f1, r1, r0], 0.009, CHROME, closed=True, res=2)
+    cs = [f0, f1, r1, r0]; dense = []
+    for k in range(4):
+        a_, b_ = Vector(cs[k]), Vector(cs[(k + 1) % 4])
+        for t in np.linspace(0, 1, 10, endpoint=False): dense.append(tuple(a_.lerp(b_, t)))
+    fr = tube('VentFrame', dense, 0.009, CHROME, closed=True, res=1)
     return g, fr
 
 if ROADSTER:
@@ -422,10 +433,69 @@ if ROADSTER:
             yb0 = (top_y(bv, xb, zf0) or pb[1]) + 0.006; yb1 = (top_y(bv, xb, zr_) or pb[1]) + 0.006
             print('WING', sx, [tuple(round(c,3) for c in p) for p in [(xb, yb0, zf0), (xt, pt[1], zf1), (xt, pt[1] - 0.01, zr_), (xb, yb1, zr_)]], 'post', [round(c,3) for c in pb], [round(c,3) for c in pt])
             wing_window(sx, [(xb, yb0, zf0), (xt, pt[1], zf1), (xt, pt[1] - 0.01, zr_), (xb, yb1, zr_)])
+    if C1 and CFG.get('softtop'):   # convertible top (shown or hidden on the site); built to the listing photos
+        CANVAS = mat('Canvas', srgb(CFG['softtop']), rough=0.88)
+        hu = [-1 + 2 * i / NU for i in range(NU + 1)]; hdr = [P(i, 1) for i in range(NU + 1)]
+        Hf = lambda u: tuple(float(np.interp(u, hu, [h[k] for h in hdr])) for k in range(3))
+        def Rf(u):
+            x = 0.70 * u; z = 1.08 + 0.03 * u * u; y = top_y(bv, x, z)
+            return (x, (y if y else belt(z)) + 0.008, z)
+        H0, R0 = Hf(0), Rf(0)
+        yc = spline([[0, H0[1]], [0.25, H0[1] + 0.022], [0.5, H0[1] + 0.005], [0.72, H0[1] - 0.07], [0.9, R0[1] + 0.11], [1.0, R0[1]]])
+        def S(u, t):
+            h, r = Hf(u), Rf(u)
+            lin = h[1] + (r[1] - h[1]) * t
+            off = (yc(t) - (H0[1] + (R0[1] - H0[1]) * t)) * (1 - 0.3 * u ** 4)
+            bows = 0.006 * (gauss(t, 0.3, 0.025) + gauss(t, 0.58, 0.025))
+            x = (h[0] + (r[0] - h[0]) * t) * (1 + 0.035 * math.sin(math.pi * t))
+            return (x, lin + off + bows - 0.035 * u ** 8 * math.sin(math.pi * t), h[2] + (r[2] - h[2]) * t)
+        NUT, NTT = 28, 30
+        grid = [[S(-1 + 2 * i / NUT, j / NTT) for i in range(NUT + 1)] for j in range(NTT + 1)]
+        RW = (22, 27, 7, 21)    # rear window: rows j0..j1, columns i0..i1
+        bm_ = bmesh.new(); Vv = [[bm_.verts.new(B(*p)) for p in row] for row in grid]
+        for j in range(NTT):
+            for i in range(NUT):
+                if RW[0] <= j < RW[1] and RW[2] <= i < RW[3]: continue
+                bm_.faces.new((Vv[j][i], Vv[j][i + 1], Vv[j + 1][i + 1], Vv[j + 1][i]))
+        bmesh.ops.recalc_face_normals(bm_, faces=bm_.faces)
+        me_ = bpy.data.meshes.new('SoftTopRoof'); bm_.to_mesh(me_); bm_.free()
+        roof_o = new_obj('SoftTop', me_, CANVAS)
+        so_ = roof_o.modifiers.new('s', 'SOLIDIFY'); so_.thickness = 0.012; apply_all(roof_o)
+        rwg = [[(p[0], p[1] - 0.004, p[2]) for p in row[RW[2]:RW[3] + 1]] for row in grid[RW[0]:RW[1] + 1]]
+        tglass = [new_obj('SoftTopGlass', grid_mesh('stg', rwg, closed_ring=False, cap=False), GLASS)]
+        tube('SoftTopTrim', [(p[0], p[1] - 0.002, p[2]) for p in (grid[RW[0]][RW[2]:RW[3] + 1] + [r[RW[3]] for r in grid[RW[0]:RW[1] + 1]] + grid[RW[1]][RW[2]:RW[3] + 1][::-1] + [r[RW[2]] for r in grid[RW[0]:RW[1] + 1]][::-1])], 0.006, BLACK, closed=True, res=1)
+        E = lambda sx, t: S(sx, t)
+        ts = np.linspace(0, 1, 200)
+        tq = float(ts[np.argmin([abs(E(1, t)[2] - 0.48) for t in ts])])
+        ez = [E(1, t)[2] for t in ts]; ex = [abs(E(1, t)[0]) for t in ts]
+        xs_ = lambda z: float(np.interp(z, ez, ex))
+        quarters = []
+        for sx, i in ((-1, 0), (1, NU)):
+            Qt = E(sx, tq); Qb = (0.78, (top_y(bv, sx * xs_(0.78), 0.78) or belt(0.78)) + 0.004)
+            e_pts = [E(sx, t) for t in np.linspace(tq, 1, 14)]
+            bot = [(z, (top_y(bv, sx * xs_(z), z) or belt(z)) + 0.004) for z in np.linspace(e_pts[-1][2] - 0.01, 0.79, 6)]
+            poly = [(Qb[0], Qb[1]), (Qt[2], Qt[1])] + [(p[2], p[1]) for p in e_pts[1:]] + bot
+            bq = bmesh.new(); vq = [bq.verts.new(B(sx * xs_(z), y, z)) for z, y in poly]
+            bq.faces.new(vq); bmesh.ops.triangulate(bq, faces=bq.faces[:])
+            mq = bpy.data.meshes.new('stq'); bq.to_mesh(mq); bq.free()
+            qo = new_obj('SoftTopQ', mq, CANVAS); sq = qo.modifiers.new('s', 'SOLIDIFY'); sq.thickness = 0.012; apply_all(qo); quarters.append(qo)
+            # roll-up side glass between the windshield post and the quarter panel
+            pb = P(i, 0.0); ht = Hf(sx)
+            gpoly = [(pb[2] + 0.014, pb[1] + 0.004), (ht[2] + 0.01, ht[1] - 0.014)] + [(E(sx, t)[2], E(sx, t)[1] - 0.012) for t in np.linspace(0.03, tq - 0.01, 10)] \
+                    + [(Qt[2] - 0.012, Qt[1] - 0.014), (Qb[0] - 0.012, Qb[1] + 0.002)] + [(z, (top_y(bv, sx * xs_(z), z) or belt(z)) + 0.002) for z in np.linspace(0.74, pb[2] + 0.03, 8)]
+            bg_ = bmesh.new(); vg = [bg_.verts.new(B(sx * (xs_(z) - 0.006), y, z)) for z, y in gpoly]
+            bg_.faces.new(vg); bmesh.ops.triangulate(bg_, faces=bg_.faces[:])
+            mg = bpy.data.meshes.new('stsg'); bg_.to_mesh(mg); bg_.free()
+            tglass.append(new_obj('SoftTopGlassS', mg, GLASS))
+            tube('SoftTopTrimS', [(sx * (xs_(E(sx, t)[2]) - 0.004), E(sx, t)[1] - 0.008, E(sx, t)[2]) for t in np.linspace(0.0, tq, 10)], 0.006, CHROME, res=1)
+        join([roof_o] + quarters, 'SoftTop'); shade_smooth(bpy.data.objects['SoftTop'], 40)
+        join(tglass, 'SoftTopGlass')
+        trims = [o for o in bpy.context.scene.objects if o.name.startswith('SoftTopTrim')]
+        join(trims, 'SoftTopTrim')
 else:
     # split-window coupe: painted shell with window openings cut to the outlines in the photos
     GH0, GH1 = -0.47, 2.06
-    roof = spline([[GH0, .80], [-0.3, .93], [-0.12, 1.08], [0.05, 1.19], [0.25, 1.245], [0.45, 1.255], [0.7, 1.24], [0.95, 1.2], [1.2, 1.13], [1.45, 1.05], [1.7, .95], [1.9, .86], [GH1, .78]])
+    roof = spline([[GH0, .87], [-0.3, .98], [-0.12, 1.09], [0.05, 1.18], [0.25, 1.245], [0.45, 1.265], [0.7, 1.255], [0.95, 1.22], [1.2, 1.16], [1.45, 1.08], [1.7, .995], [1.9, .92], [GH1, .845]])
     wr = spline([[GH0, .72], [-0.15, .62], [0.2, .565], [0.6, .56], [1.0, .5], [1.5, .41], [1.85, .33], [GH1, .28]])
     wb = spline([[GH0, .80], [0.2, .785], [0.9, .78], [1.4, .70], [1.8, .60], [GH1, .48]])
     GN_T, GN_S = 14, 12
@@ -445,13 +515,17 @@ else:
     sl_ = src.modifiers.new('s', 'SOLIDIFY'); sl_.thickness = 0.003; sl_.offset = 0.0; apply_all(src)
     sol = gh.modifiers.new('sol', 'SOLIDIFY'); sol.thickness = 0.018; sol.offset = -1; apply_all(gh)
     yt = lambda z: roof(z) - crn(z) - 0.02
-    ybw = lambda z: belt(z) + 0.014
+    ybw = lambda z: belt(z) + 0.012
     zA = next(z for z in np.linspace(GH0, 0.3, 600) if yt(z) - ybw(z) > 0.012)
-    door = [(z, yt(z)) for z in np.linspace(zA, 0.57, 26)] + [(0.585, yt(0.585) - 0.01), (0.615, ybw(0.615))] + [(z, ybw(z)) for z in np.linspace(0.59, zA + 0.01, 20)]
-    door = rounded(door, [0.0] * len(door), 2)
-    qy = lambda z: belt(z) + 0.024
-    quarter = rounded([(0.87, qy(0.87)), (0.87, yt(0.87))] + [(z, yt(z)) for z in np.linspace(0.95, 1.24, 8)] + [(1.5, qy(1.5) + 0.012)],
-                      [0.035, 0.04] + [0.0] * 7 + [0.05, 0.06], 6)
+    # door glass: front edge runs up the A-pillar, top follows the roof, big round top-rear corner
+    door = [(z, yt(z)) for z in np.linspace(zA, 0.60, 24)] + [(0.66, yt(0.66)), (0.672, ybw(0.672))] + [(z, ybw(z)) for z in np.linspace(0.62, zA + 0.01, 20)]
+    door = rounded(door, [0.0] * 24 + [0.065, 0.025] + [0.0] * 20, 6)
+    # quarter window: starts higher than the door glass and tapers to a point at the back
+    qb = lambda z: belt(z) + 0.095
+    qz0, qz1 = 0.965, 1.41
+    qlin = lambda z: yt(qz0) + (qb(qz1) - yt(qz0)) * ((z - qz0) / (qz1 - qz0)) ** 1.25
+    quarter = rounded([(qz0, qb(qz0)), (qz0, yt(qz0))] + [(z, min(yt(z), qlin(z))) for z in np.linspace(1.01, 1.36, 8)] + [(qz1, qb(qz1))],
+                      [0.03, 0.05] + [0.0] * 8 + [0.03], 6)
     ZH = 0.07
     ws = [(-(wr(z) - 0.022), z) for z in np.linspace(GH0 + 0.03, ZH, 14)] + [(wr(z) - 0.022, z) for z in np.linspace(ZH, GH0 + 0.03, 14)]
     ws = rounded(ws, [0.0] * 13 + [0.05, 0.05] + [0.0] * 13, 6)
@@ -497,11 +571,19 @@ else:
     def gx(z, y):   # outer x of the greenhouse side wall at (z, y)
         yr, w1, w0, y0 = roof(z), wr(z), wb(z), belt(z) - 0.02; cr = crn(z)
         t = max(0, min(1, (yr - cr - y) / max(1e-3, yr - cr - y0))); return w1 + (w0 - w1) * t
-    zd = zA + 0.23
+    zd0 = zA + 0.25; zd1 = zd0 + 0.31     # vent-window divider leans back like the A-pillar
     for sx in (-1, 1):
-        tube('VentDiv', [(sx * (gx(zd, ybw(zd)) + 0.002), ybw(zd), zd), (sx * (gx(zd + 0.05, yt(zd + 0.05)) + 0.002), yt(zd + 0.05) - 0.004, zd + 0.05)], 0.006, CHROME)
-        for yv in (0.95, 1.0):
-            box('bvent', (sx * (gx(0.74, yv) + 0.002), yv, 0.74), (0.012, 0.016, 0.1), m=BLACK, bevel=0.005)
+        tube('VentDiv', [(sx * (gx(zd0, ybw(zd0)) + 0.003), ybw(zd0), zd0), (sx * (gx(zd1, yt(zd1)) + 0.003), yt(zd1) - 0.004, zd1)], 0.0065, CHROME)
+        # chrome A-pillar along the crown edge
+        tube('APillar', [(sx * (wr(z) + 0.006), roof(z) - crn(z) * 0.55, z) for z in np.linspace(GH0 + 0.04, ZH + 0.02, 12)], 0.014, CHROME)
+        # two upright vents on the pillar behind the door glass
+        for yc in (0.12, 0.25):
+            zc_ = 0.80 + (0.012 if yc > 0.2 else 0.0); y_ = belt(zc_) + yc
+            xw = gx(zc_, y_)
+            vb = box('bvent', (sx * (xw + 0.002), y_, zc_), (0.012, 0.11, 0.05), m=BLACK, bevel=0.014, segs=3)
+            vb.data.transform(Matrix.Rotation(math.radians(8), 4, 'X'))   # mesh data is centred on the object origin
+            ring_v = [(sx * (xw + 0.005), y_ + 0.059 * math.sin(a), zc_ + 0.029 * math.cos(a) - 0.008 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 24, endpoint=False)]
+            tube('bventTrim', ring_v, 0.0035, CHROME, closed=True, res=1)
 
 # ---------------------------------------------------------------- wheels
 exec(open('/home/claude/bl/work/wheels.py').read())
@@ -540,15 +622,15 @@ inter.append(box('gauges', (-0.34, belt(DZ) - 0.05, DZ + 0.155), (0.36, 0.1, 0.0
 inter.append(box('console', (0, CY - 0.02, SZ - 0.32), (0.22, 0.2, 0.9), m=LEATHER_D, bevel=0.05, segs=3))
 for sx in (-1, 1):
     inter.append(box('doorcard', (sx * (CW - 0.02), belt((COCK[0] + COCK[1]) / 2) - 0.2, (COCK[0] + COCK[1]) / 2), (0.05, 0.3, COCK[1] - COCK[0] - 0.1), m=LEATHER, bevel=0.02))
-SWC = (-0.34, 0.84 if not C1 else 0.95, DZ + 0.24)
+SWC = (-0.34, 0.90 if not C1 else 0.95, DZ + 0.30)
 bpy.ops.mesh.primitive_torus_add(major_radius=0.19, minor_radius=0.016, major_segments=64, minor_segments=10, location=B(*SWC))
-sw = bpy.context.active_object; sw.rotation_euler = (math.radians(90 - 25), 0, 0); bpy.ops.object.transform_apply(rotation=True)
+sw = bpy.context.active_object; sw.rotation_euler = (math.radians(90 + 25), 0, 0); bpy.ops.object.transform_apply(rotation=True)
 sw.data.materials.append(WOOD if CFG.get('wood_wheel') else LEATHER_D); inter.append(sw)
 for a in (0, 120, 240):
     s_ = box('swsp', (0, 0, 0), (0.022, 0.012, 0.17), m=SATIN)
     s_.data.transform(Matrix.Translation(Vector((0, 0.085, 0))))
     s_.data.transform(Matrix.Rotation(math.radians(a + 90), 4, 'Z'))
-    s_.data.transform(Matrix.Rotation(math.radians(90 - 25), 4, 'X'))
+    s_.data.transform(Matrix.Rotation(math.radians(90 + 25), 4, 'X'))
     s_.data.transform(Matrix.Translation(B(*SWC)))
     inter.append(s_)
 if ROADSTER:   # rear bulkhead behind the seats
@@ -602,7 +684,7 @@ bpy.ops.object.transform_apply(rotation=True, scale=True); pl.data.materials.app
 join(ch, 'Trim')
 
 for o in bpy.context.scene.objects:
-    if o.type == 'MESH' and o.name not in ('Body', 'Greenhouse', 'Glass', 'Stripe', 'Cove', 'VentGlass'):
+    if o.type == 'MESH' and o.name not in ('Body', 'Greenhouse', 'Glass', 'Stripe', 'Cove', 'VentGlass') and not o.name.startswith('SoftTop'):
         shade_smooth(o, 50)
 
 print('BUILD OK', NAME, {o.name: len(o.data.polygons) for o in bpy.context.scene.objects if o.type == 'MESH'})
@@ -611,6 +693,8 @@ print('BUILD OK', NAME, {o.name: len(o.data.polygons) for o in bpy.context.scene
 sc = bpy.context.scene
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 40
 bpy.ops.mesh.primitive_plane_add(size=30); ground = bpy.context.active_object; ground.name = 'BakeGround'
+STOPS = [o for o in bpy.context.scene.objects if o.name.startswith('SoftTop')]
+for o in STOPS: o.hide_render = True
 for name in ('Body', 'Greenhouse', 'Interior', 'Underbody'):   # Stripe/Cove skins sit on the body: baking them would read as fully occluded
     o = bpy.data.objects.get(name)
     if not o: continue
@@ -622,6 +706,7 @@ for name in ('Body', 'Greenhouse', 'Interior', 'Underbody'):   # Stripe/Cove ski
     for d in ca.data:
         v = 0.35 + 0.65 * d.color[0]; d.color = (v, v, v, 1)
 bpy.data.objects.remove(ground, do_unlink=True)
+for o in STOPS: o.hide_render = False
 bpy.ops.wm.save_as_mainfile(filepath=f'/home/claude/bl/work/{NAME}.blend')
 bpy.ops.export_scene.gltf(filepath=f'/home/claude/bl/work/{NAME}.glb', export_format='GLB', export_apply=True,
                           export_vertex_color='ACTIVE', export_yup=True, export_image_format='AUTO')
