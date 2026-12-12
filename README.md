@@ -13,10 +13,10 @@ Live site (once GitHub Pages is on): https://markag2003.github.io/custom_classic
 |---|---|
 | `index.html`, `render.js`, `app.js`, `config.js` | The website (static, no build needed to edit content) |
 | `config.js` | All text, builds, build sheets, photos, 3D car colours and the enquiry form |
-| `assets/*.gltf.json` | All five builds, modelled in Blender (compressed glTF) |
-| `photos/` | Build photos (WebP) |
+| `assets/*.gltf.json` | All six builds, modelled in Blender (compressed glTF) |
+| `photos/` | Build photos (WebP) and a render of the 1960 |
 | `src/` | Source of the 3D scene (`app.js`) and the code-built models of the other builds (`cars.js`) |
-| `blender/` | Blender files for all five cars plus the scripts that build them (see `blender/README.md`) |
+| `blender/` | Blender files for all six cars plus the scripts that build them (see `blender/README.md`) |
 
 ## 360° view
 Every build has a "360° view" button: drag to spin, scroll or pinch to zoom,
@@ -38,8 +38,8 @@ nothing and says so.
       --outfile=app.js --alias:three/addons=./node_modules/three/examples/jsm
 
 ## Rebuild a Blender model
-See `blender/README.md`: `car.py` + a `cfg_<name>.json` rebuilds any roadster or
-the 1958, `build.py` rebuilds the split-window. Compress the `.glb` with
+See `blender/README.md`: `car.py` + a `cfg_<name>.json` rebuilds any of the six
+cars. Compress the `.glb` with
 gltf-transform (`meshopt`) and replace `assets/<name>.gltf.json`.
 
 ## Credits

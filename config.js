@@ -85,9 +85,31 @@ window.SITE = {
       photos: ['conv58-1'],
       car: { gltf: 'assets/conv58.gltf.json', model: 'conv58', paint: '#6e9bd8', metal: .55, rough: .24, sec: '#b9bdc3', interior: '#ebe3cf', wheel: 'dish', tyreStripe: '#f2f0ea', whitewall: true, glow: '#9cc4ff' },
     },
+    {
+      id: 'green60', year: '1960', name: '1960 Corvette Custom Convertible',
+      title: 'Green, cream, no reserve.',
+      body: 'A 1960 stripped to the fiberglass and refinished in a custom green inspired by Cascade Green Metallic, over a cream interior. 540 hp 6.2-liter V8, six-speed automatic, Coffman chassis with full C7 suspension. On the docket for Barrett-Jackson Scottsdale 2027, no reserve.',
+      specs: [['Engine', '540 hp V8'], ['Transmission', '6-speed auto'], ['Auction', 'Scottsdale']],
+      photos: [],
+      preview: 'green60-r',
+      previewTag: '3D model',
+      link: { href: 'https://www.barrett-jackson.com/2027-scottsdale/docket/vehicle/1960-chevrolet-corvette-custom-convertible-304011', label: 'Barrett-Jackson listing' },
+      details: {
+        summary: 'Custom 1960 Chevrolet Corvette convertible, listed for the Barrett-Jackson 2027 Scottsdale auction with no reserve.',
+        groups: [
+          ['Engine & drivetrain', ['New 6.2-liter V8, 540 hp', 'GM 6L80E 6-speed automatic transmission', 'Polished sheet-metal intake and Coffman Corvette script valve covers', 'Smoothed, polished engine bay']],
+          ['Chassis & brakes', ['Coffman Corvette chassis, powder-coated in Accent Silver', 'Full Corvette C7 suspension with independent rear suspension', 'Multi-position adjustable coilovers for ride height', 'C7 brakes with slotted rotors', 'Power steering and boosted brakes']],
+          ['Wheels & tires', ['Schott C10 19x8 wheels, polished and silver ceramic', 'Diamond Back performance white-line tires']],
+          ['Body', ['Stripped to the fiberglass and refinished in custom green, a modern take on Cascade Green Metallic', 'New glass, chrome, weatherstripping and trim', 'New Coffman cream soft-top', 'Actuated power hood']],
+          ['Interior', ['Cream interior with contoured seating', 'Dakota Digital gauges']],
+          ['Comfort & electrics', ['Vintage Air climate control', 'Power windows', 'Remote battery cut-off switch', 'Modern stereo with wireless iPhone and Android connection']],
+        ],
+      },
+      car: { gltf: 'assets/green60.gltf.json', model: 'conv58', paint: '#86ad93', metal: .5, rough: .26, sec: '#b4b9b3', interior: '#efe4cc', wheel: 'dish', tyreStripe: '#f2f0ea', whitewall: true, glow: '#b6ffd0' },
+    },
   ],
 
-  band: ['1958', '1963', '1965', 'Corvette'],
+  band: ['1958', '1960', '1963', '1965', 'Corvette'],
 
   auction: {
     title: 'Built here. Sold at Barrett-Jackson.',

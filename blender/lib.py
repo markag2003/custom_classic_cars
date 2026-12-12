@@ -106,9 +106,13 @@ def shade_smooth(o, angle=40):
         elif len(e.link_faces) != 2: pass
     b.to_mesh(o.data); b.free()
 
-def boolean(o, cutter, op='DIFFERENCE'):
+def boolean(o, cutter, op='DIFFERENCE', self_=False):
+    n0 = len(o.data.polygons)
     m = o.modifiers.new('b', 'BOOLEAN'); m.object = cutter; m.operation = op; m.solver = 'EXACT'
-    apply_all(o); bpy.data.objects.remove(cutter, do_unlink=True)
+    if self_: m.use_self = True
+    apply_all(o)
+    if len(o.data.polygons) < n0 * 0.6: print('BOOLDBG collapse', cutter.name, n0, '->', len(o.data.polygons))
+    bpy.data.objects.remove(cutter, do_unlink=True)
 
 def box(name, c, s, rot=(0, 0, 0), m=None, bevel=0.0, segs=2):
     bpy.ops.mesh.primitive_cube_add(size=1, location=B(*c))

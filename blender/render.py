@@ -9,7 +9,8 @@ sc.cycles.samples = int(ARGS.pop(0))
 sc.cycles.use_denoising = True
 try: sc.cycles.denoiser = 'OPENIMAGEDENOISE'
 except Exception: pass
-sc.render.resolution_x, sc.render.resolution_y = 800, 450
+import os
+sc.render.resolution_x, sc.render.resolution_y = (1440, 810) if os.environ.get('BIG') else (800, 450)
 sc.view_settings.view_transform = 'AgX'
 sc.cycles.max_bounces = 6
 # world: soft studio gradient
@@ -43,6 +44,10 @@ views = {
   'rear34': ((-4.0, -6.0, 2.4), (0, -0.4, 0.6)),
   'front': ((0, 7.5, 2.8), (0, 0.5, 0.5)),
   'wheel': ((-2.2, 1.9, 0.5), (-0.74, 1.40, 0.33)),
+  'cabin': ((-4.6, 0.3, 1.25), (0, 0.0, 0.85)),
+  'hero34': ((-4.9, 4.9, 1.55), (0, 0.15, 0.62)),
+  'cabin34': ((-3.0, 3.4, 1.7), (0, 0.2, 0.8)),
+  'frontlow': ((0, 6.0, 0.8), (0, 0.5, 0.55)),
 }
 which = ARGS or list(views)
 for n in which:

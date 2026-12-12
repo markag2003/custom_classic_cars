@@ -23,7 +23,7 @@
       <h2 id="${esc(b.id)}-h" data-split>${esc(b.title)}</h2>
       <p data-split>${esc(b.body)}</p>
       <ul class="stats fade">${b.specs.map(([l, v]) => `<li><b>${esc(v)}</b><span>${esc(l)}</span></li>`).join('')}</ul>
-      <div class="acts fade"><button type="button" class="cta sm" data-view360="${i}">360° view<span class="sr"> of the ${esc(b.name)}</span></button>${b.details ? `<button type="button" class="ghost" data-sheet="${i}">${esc(C.garage.sheetLabel)}<span class="sr"> for the ${esc(b.name)}</span></button>` : ''}${b.photos.length ? `<button type="button" class="ghost" data-photos="${i}">${esc(C.garage.photosLabel)} <span aria-hidden="true">(${b.photos.length})</span><span class="sr"> of the ${esc(b.name)}</span></button>` : ''}</div>
+      <div class="acts fade"><button type="button" class="cta sm" data-view360="${i}">360° view<span class="sr"> of the ${esc(b.name)}</span></button>${b.details ? `<button type="button" class="ghost" data-sheet="${i}">${esc(C.garage.sheetLabel)}<span class="sr"> for the ${esc(b.name)}</span></button>` : ''}${b.photos.length ? `<button type="button" class="ghost" data-photos="${i}">${esc(C.garage.photosLabel)} <span aria-hidden="true">(${b.photos.length})</span><span class="sr"> of the ${esc(b.name)}</span></button>` : ''}${b.link ? `<a class="ghost" href="${esc(b.link.href)}" target="_blank" rel="noopener">${esc(b.link.label)}<span class="sr"> for the ${esc(b.name)} (opens in a new tab)</span></a>` : ''}</div>
     </div>
   </section>`).join('');
 
@@ -65,10 +65,10 @@
       <ul class="pk" role="list">
         ${B.map((b, i) => `<li class="fade"><article>
           ${b.photos.length ? `<button type="button" class="thumb" data-photos="${i}" aria-label="${esc(C.garage.photosLabel)} of the ${esc(b.name)}"><img src="${photo(b.photos[0], true)}" alt="" loading="lazy" decoding="async"></button>`
-            : `<a class="thumb" href="#${esc(b.id)}" aria-label="View the ${esc(b.name)} in 3D"><img src="${photo(b.preview, true)}" alt="" loading="lazy" decoding="async"><span class="tag">3D preview · photos coming</span></a>`}
+            : `<a class="thumb" href="#${esc(b.id)}" aria-label="View the ${esc(b.name)} in 3D"><img src="${photo(b.preview, true)}" alt="" loading="lazy" decoding="async"><span class="tag">${esc(b.previewTag || '3D preview')}</span></a>`}
           <h4>${esc(b.name)}</h4>
           <p>${esc(b.specs.map(s => s[1]).join(' · '))}</p>
-          <div class="acts"><button type="button" class="cta sm" data-view360="${i}">360° view<span class="sr"> of the ${esc(b.name)}</span></button>${b.details ? `<button type="button" class="ghost" data-sheet="${i}">${esc(C.garage.sheetLabel)}<span class="sr"> for the ${esc(b.name)}</span></button>` : ''}${b.photos.length ? `<button type="button" class="ghost" data-photos="${i}">${esc(C.garage.photosLabel)}<span class="sr"> of the ${esc(b.name)}</span></button>` : ''}</div>
+          <div class="acts"><button type="button" class="cta sm" data-view360="${i}">360° view<span class="sr"> of the ${esc(b.name)}</span></button>${b.details ? `<button type="button" class="ghost" data-sheet="${i}">${esc(C.garage.sheetLabel)}<span class="sr"> for the ${esc(b.name)}</span></button>` : ''}${b.photos.length ? `<button type="button" class="ghost" data-photos="${i}">${esc(C.garage.photosLabel)}<span class="sr"> of the ${esc(b.name)}</span></button>` : ''}${b.link ? `<a class="ghost" href="${esc(b.link.href)}" target="_blank" rel="noopener">${esc(b.link.label)}<span class="sr"> for the ${esc(b.name)} (opens in a new tab)</span></a>` : ''}</div>
         </article></li>`).join('')}
       </ul>
     </div>
