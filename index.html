@@ -6,7 +6,7 @@
 <title>Custom Classic Cars</title>
 <meta name="description" content="Custom Classic Cars builds classic Corvettes: 1958, 1963 split-window and 1965 builds, sold at Barrett-Jackson events.">
 <meta name="theme-color" content="#060607">
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=14">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=15">
 <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:'Archivo';font-style:normal;font-display:swap;font-weight:100 900;font-stretch:62% 125%;src:url(assets/archivo.woff2) format('woff2-variations'),url(assets/archivo.woff2) format('woff2')}
@@ -100,6 +100,17 @@ section{position:relative}
 .ghost:hover{border-color:rgba(236,232,223,.45);background:rgba(236,232,223,.06)}
 .card .ghost{margin-top:4px;pointer-events:auto}
 .cta.sm{padding:10px 16px;font-size:13px}
+.film{margin-top:12vh;scroll-margin-top:90px}
+.fhead{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;margin-top:22px}
+.fhead h3{font-size:clamp(28px,4vw,64px);line-height:.95;font-weight:900;font-stretch:125%;letter-spacing:-.01em;text-transform:uppercase;max-width:14ch}
+.fhead p{max-width:42ch;color:#C9C5BC}
+.fv{margin:22px 0 0;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#000}
+.fv video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.fv figcaption{padding:12px 16px;font:500 11px/1.5 var(--mono);letter-spacing:.08em;color:var(--mute);border-top:1px solid var(--line)}
+.fspec{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:18px}
+.fspec div{border-top:1px solid var(--line);padding-top:10px}
+.fspec dt{font:500 10px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.fspec dd{margin:6px 0 0;font-weight:600}
 .garage{margin-top:12vh;scroll-margin-top:90px}
 .gt{font:500 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mute);display:flex;gap:14px;align-items:center}
 .gt::after{content:"";flex:1;height:1px;background:var(--line)}
@@ -231,6 +242,8 @@ body.in360>.scn,.nogl .scn{display:none}
   .book{padding-top:44vh}
   .book .row{flex-direction:column;align-items:flex-start}
   .garage{margin-top:8vh}
+  .film{margin-top:8vh}
+  .fhead{flex-direction:column;align-items:flex-start}
   .appt form{grid-template-columns:1fr}
   footer{flex-direction:column}
   .hud{display:none}
@@ -247,7 +260,7 @@ body.in360>.scn,.nogl .scn{display:none}
   .pk article:hover{transform:none}
 }
 </style>
-<script src="config.js?v=14"></script>
+<script src="config.js?v=15"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -267,7 +280,7 @@ body.in360>.scn,.nogl .scn{display:none}
 <main id="main" tabindex="-1"></main>
 
 <noscript><style>.load{display:none}.nav{transform:translate(-50%,0)}.fallback{display:block}#gl{display:none}</style></noscript>
-<script src="render.js?v=14"></script>
-<script type="module" src="app.js?v=14"></script>
+<script src="render.js?v=15"></script>
+<script type="module" src="app.js?v=15"></script>
 </body>
 </html>

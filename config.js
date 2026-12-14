@@ -33,7 +33,7 @@ const SPLIT63_EXPLODE = [
 
 window.SITE = {
   // bump when the site or models change so browsers fetch fresh copies
-  version: '14',
+  version: '15',
   brand: {
     name: 'Custom Classic Cars',
     navMark: 'CUSTOM CLASSIC',
@@ -51,9 +51,19 @@ window.SITE = {
 
   nav: [
     { label: 'Builds', href: '#split63' },
+    { label: 'Film', href: '#film' },
     { label: 'Barrett-Jackson', href: '#auction' },
     { label: 'Garage', href: '#garage' },
   ],
+  film: {
+    kicker: 'Feature · 3D film',
+    title: '1963 Split-Window Restomod',
+    body: 'Watch the 1963 split-window come together from its build book: the Street Shop chassis, LS3 and 6L80E, Mattson cooling, Z51 brakes, Schott wheels on redline tyres, then the body, glass and red leather cabin.',
+    src: 'assets/film/ccc-1963-split-window.mp4',
+    poster: 'assets/film/ccc-1963-split-window.webp',
+    caption: 'Original 3D animation of the 1963 split-window restomod, made from the build book. Sound on for the score.',
+    specs: [['Engine', 'GM LS3 6.2 L'], ['Transmission', '6L80E 6-speed auto'], ['Brakes', 'GM Z51'], ['Wheels', 'Schott 19 in / 20 in'], ['Interior', 'Red leather']],
+  },
   navCta: { label: 'Ask about a build', href: '#enquire' },
 
   /* One scroll section per build, in this order. `car` sets the 3D model:

@@ -62,6 +62,18 @@
       <p data-split>${esc(C.auction.body)}</p>
       <a class="cta" href="#enquire">${esc(C.auction.cta)} <span aria-hidden="true">→</span></a>
     </div>
+    ${C.film ? `<div class="film" id="film" tabindex="-1" aria-labelledby="film-h">
+      <p class="gt">${esc(C.film.kicker)}</p>
+      <div class="fhead">
+        <h3 id="film-h">${esc(C.film.title)}</h3>
+        <p>${esc(C.film.body)}</p>
+      </div>
+      <figure class="fv">
+        <video src="${esc(C.film.src)}?v=${esc(C.version)}" poster="${esc(C.film.poster)}?v=${esc(C.version)}" controls playsinline muted loop preload="none" aria-describedby="film-cap"></video>
+        <figcaption id="film-cap">${esc(C.film.caption)}</figcaption>
+      </figure>
+      <dl class="fspec">${C.film.specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+    </div>` : ''}
     <div class="garage" id="garage" tabindex="-1" aria-labelledby="garage-h">
       <h3 id="garage-h" class="gt">${esc(C.garage.title)}</h3>
       <ul class="pk" role="list">
@@ -121,6 +133,16 @@
     <div class="shgrid"></div>
     <div class="acts"><button type="button" class="ghost" data-sh="photos">Photos</button><a class="cta sm" href="#enquire" data-sh="ask">Ask about this car</a></div>
   </dialog>`;
+
+  const fv = document.querySelector('.fv video');
+  if (fv && !CALM && 'IntersectionObserver' in window) {
+    let user = false;
+    fv.addEventListener('pause', () => { if (fv.dataset.auto !== '1') user = true; fv.dataset.auto = ''; });
+    new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting && !user) { fv.preload = 'auto'; fv.play().catch(() => {}); }
+      else if (!e.isIntersecting && !fv.paused) { fv.dataset.auto = '1'; fv.pause(); }
+    }), { threshold: 0.5 }).observe(fv);
+  }
 
   $('.fallback').style.backgroundImage = `url("${C.assets.fallback}")`;
 
